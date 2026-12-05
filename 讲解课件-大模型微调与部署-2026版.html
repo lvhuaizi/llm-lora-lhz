@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大模型 LoRA 微调与私有化部署 · 讲解课件（2026-12 版）</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161d29; --panel2:#1f2a3b; --border:#2c3a52;
+  --fg:#e8ecf4; --muted:#9aa7bd; --accent:#4f8cff; --accent2:#22d3ee;
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(1200px 600px at 70% -10%,#152238 0%,var(--bg) 55%);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;overflow-y:auto;font-size:16px;line-height:1.6}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:300}
+#deck{width:100%}
+.slide{position:relative;display:block;max-width:1180px;margin:0 auto;padding:3.2rem 3rem 3rem;border-bottom:1px solid rgba(255,255,255,.06)}
+.slide:last-child{border-bottom:none}
+.shead{margin-bottom:1.2rem}
+.badge{display:inline-block;background:rgba(79,140,255,.14);color:var(--accent2);border:1px solid rgba(34,211,238,.35);border-radius:999px;padding:.18rem .8rem;font-size:.82rem;letter-spacing:.05em;margin-bottom:.55rem;font-weight:600}
+h1{font-size:2rem;line-height:1.25;font-weight:800;letter-spacing:.01em}
+h1 .sub{display:block;font-size:1.05rem;color:var(--muted);font-weight:400;margin-top:.35rem}
+.body{min-height:0}
+p{margin:.45rem 0;line-height:1.7}
+ul.li{list-style:none;margin:.4rem 0}
+ul.li>li{position:relative;padding-left:1.35rem;margin:.3rem 0;line-height:1.65}
+ul.li>li::before{content:"▸";position:absolute;left:0;color:var(--accent);font-weight:700}
+ul.li.compact>li{margin:.16rem 0}
+b,strong{color:#fff}
+em{color:var(--accent2);font-style:normal}
+code{font-family:var(--mono);background:rgba(79,140,255,.12);border:1px solid rgba(79,140,255,.25);border-radius:5px;padding:.05rem .35rem;font-size:.88em;color:#9ecbff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.tbl{width:100%;border-collapse:collapse;font-size:.93rem}
+.tbl th{background:var(--panel2);color:var(--accent2);text-align:left;padding:.5rem .7rem;font-weight:700;white-space:nowrap;border-bottom:2px solid var(--border)}
+.tbl td{padding:.48rem .7rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.tbl tr:hover td{background:rgba(79,140,255,.05)}
+.tbl .num{font-family:var(--mono);color:#9ecbff;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem}
+.card h3{color:var(--accent2);font-size:1.06rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.card h3 .ic{flex:none}
+.card p,.card li{font-size:.93rem;line-height:1.6}
+.card ul{list-style:none}
+.card ul li{padding-left:1rem;position:relative;margin:.22rem 0}
+.card ul li::before{content:"·";position:absolute;left:.15rem;color:var(--accent);font-weight:700}
+.formula{background:var(--panel);border-left:4px solid var(--accent);border-radius:8px;padding:.75rem 1rem;margin:.6rem 0;font-family:var(--mono);font-size:.95rem;line-height:1.75;color:#c9e2ff;overflow-x:auto}
+.formula .cm{color:var(--muted);font-style:normal}
+.code{background:#0a0e16;border:1px solid var(--border);border-radius:10px;padding:1rem 1.15rem;font-family:var(--mono);font-size:.84rem;line-height:1.6;overflow-x:auto;color:#d6e4ff;margin:.6rem 0;white-space:pre}
+.code .c{color:#6b7a94}
+.note{border-left:4px solid var(--accent);background:rgba(79,140,255,.08);border-radius:8px;padding:.7rem 1rem;margin:.6rem 0;font-size:.95rem;line-height:1.65}
+.note.good{border-color:var(--good);background:rgba(52,211,153,.07)}
+.note.warn{border-color:var(--warn);background:rgba(251,191,36,.07)}
+.note.bad{border-color:var(--bad);background:rgba(248,113,113,.07)}
+.note b{color:var(--accent2)}
+.note.good b{color:var(--good)}
+.note.warn b{color:var(--warn)}
+.note.bad b{color:var(--bad)}
+.flow{display:flex;flex-direction:column;gap:.5rem;max-width:760px;margin:0 auto}
+.flow .step{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:.6rem 1rem;display:flex;align-items:center;gap:.9rem}
+.flow .step .n{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04121f;border-radius:50%;min-width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.flow .step .t{font-weight:600}
+.flow .step .d{color:var(--muted);font-size:.85rem;margin-left:auto;text-align:right}
+.flow .arrow{text-align:center;color:var(--muted);line-height:1;font-size:1rem}
+.kpi{font-size:2.4rem;font-weight:800;color:var(--accent2);line-height:1.1}
+.kpi small{font-size:1rem;color:var(--muted);font-weight:400}
+.tag{display:inline-block;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.3);color:var(--accent2);border-radius:999px;padding:.1rem .65rem;font-size:.8rem;margin:.15rem .2rem .15rem 0}
+#ui{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:.55rem 1.3rem;font-size:.78rem;color:var(--muted);z-index:90;pointer-events:none;background:linear-gradient(transparent,rgba(5,8,13,.55))}
+#ui .right{display:flex;align-items:center;gap:.7rem}
+#counter{font-family:var(--mono)}
+#hint span{opacity:.75}
+#toc-btn{pointer-events:auto;background:rgba(79,140,255,.15);border:1px solid rgba(79,140,255,.45);color:var(--accent2);border-radius:8px;padding:.32rem .8rem;font-size:.78rem;cursor:pointer;font-family:inherit;transition:background .15s}
+#toc-btn:hover{background:rgba(79,140,255,.32)}
+#toc-btn:active{transform:translateY(1px)}
+#overview{position:fixed;inset:0;background:rgba(7,10,15,.97);z-index:400;padding:2.2rem 2.6rem;overflow:auto}
+#overview h2{color:var(--fg);margin-bottom:1rem;font-size:1.3rem}
+#overview .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:.7rem}
+#overview .ov-item{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:.55rem .8rem;cursor:pointer;font-size:.85rem;color:var(--muted);line-height:1.45}
+#overview .ov-item:hover{border-color:var(--accent);color:var(--fg)}
+#overview .ov-item.active{border-color:var(--accent2);color:var(--accent2)}
+.hidden{display:none!important}
+/* cover */
+.slide.cover{min-height:calc(100vh - 8rem);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:5rem 3rem}
+.cover-kicker{color:var(--accent2);letter-spacing:.3em;font-size:.9rem;margin-bottom:1.4rem}
+.cover-title{font-size:3.1rem;font-weight:900;background:linear-gradient(90deg,#fff,#9ecbff 60%,var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2}
+.cover-sub{color:var(--muted);font-size:1.15rem;margin-top:1.2rem;line-height:1.9}
+.cover-tags{margin-top:1.6rem}
+.cover-foot{margin-top:2.6rem;color:var(--muted);font-size:.85rem;opacity:.8}
+/* print */
+@media print{
+  :root{--bg:#fff;--fg:#111;--panel:#f4f6f9;--panel2:#e9edf3;--border:#ccd4de;--muted:#555}
+  body{overflow:visible;background:#fff}
+  #progress,#ui,#overview{display:none!important}
+  .slide{position:static;display:block!important;height:auto;min-height:auto;overflow:visible;padding:1.6rem 2rem;page-break-after:always;max-width:none;margin:0}
+  .slide.cover{min-height:auto;display:block;padding:2rem}
+  .card{break-inside:avoid}
+  .code{white-space:pre-wrap}
+}
+@media (max-width:1100px){
+  body{font-size:14px}
+  .slide{padding:2.2rem 1.4rem 2rem}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  h1{font-size:1.7rem}
+  .cover-title{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+<section class="slide cover" data-title="封面">
+  <div class="cover-kicker">讲解课件 · 2026-12 修订版 · 基于知识库《lora》</div>
+  <div class="cover-title">大模型 LoRA 微调与私有化部署</div>
+  <div class="cover-sub">数据 · 训练过程 · 评估 · 推理加速 · 并发压测 · 容量估算<br>双基线：Qwen3.8-27B（稠密，可微调） · GLM-5.3-Flash（MoE，能力上限）</div>
+  <div class="cover-tags">
+    <span class="tag">LoRA / QLoRA</span><span class="tag">数据工程</span><span class="tag">MoE 微调</span><span class="tag">模型评估</span><span class="tag">vLLM / SGLang</span><span class="tag">KV Cache</span><span class="tag">容量估算</span><span class="tag">成本真相</span>
+  </div>
+  <div class="cover-foot">滚动浏览 · ☰ 目录跳转 · 浏览器打印可导出 PDF</div>
+</section>
+
+<section class="slide" data-title="议程：一条主线">
+  <div class="shead"><span class="badge">00 · 开场</span><h1>讲解议程：一条主线<span class="sub">从选型到上线，10 个环节串起微调与部署全流程</span></h1></div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><span class="n">01</span><span class="t">模型选型</span><span class="d">2026 新格局 · 稠密 vs MoE · 许可协议</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">02</span><span class="t">微调数据</span><span class="d">获取 · 整理 · 清洗 · 评估 · 多样化</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">03</span><span class="t">训练过程</span><span class="d">LoRA/QLoRA 参数 · MoE 微调 · 资源估算</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">04</span><span class="t">监控与终止</span><span class="d">指标 · 早停 · 过拟合 · 路由崩塌</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">05</span><span class="t">微调后评估</span><span class="d">通用 · 业务 · RAG/Agent 专项 · 意图专项</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">06</span><span class="t">部署与推理加速</span><span class="d">vLLM / SGLang · 显存公式 · 高并发架构</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">07</span><span class="t">8 卡实战：27B 与 MoE</span><span class="d">放法决策 · KV cache · 压测数据</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">08</span><span class="t">容量估算与成本真相</span><span class="d">校准系数 · QPS 反推 · API vs 自建</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">09</span><span class="t">补充专题</span><span class="d">QLoRA · 量化 · 常见坑 FAQ</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">10</span><span class="t">收尾</span><span class="d">参考链接 · 互动思考题</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="关键结论速览">
+  <div class="shead"><span class="badge">00 · 开场</span><h1>关键结论速览（先记住这 8 条）</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>1 · 模型选型</h3><p>可微调可私有化首选 <em>Qwen3.8-27B（Apache 2.0，4bit 仅 17GB）</em>；要能力上限用 <em>GLM-5.3-Flash（MIT，320B-A18B）</em>；DeepSeek V4.1 Flash 同为 MIT。主流已全面 <b>MoE 化</b>。</p></div>
+      <div class="card"><h3>2 · 显存陷阱</h3><p><em>激活参数管算力，不管显存</em>。GLM-5.3-Flash 激活仅 18B，但 320B 权重必须全驻留 → 4bit 仍需 ~170GB，不是 36GB。按激活参数报预算会差 5~15 倍。</p></div>
+      <div class="card"><h3>3 · 训练</h3><p>三个系数估显存：<em>全参 20GB/B、LoRA 2.4GB/B、QLoRA 1.0GB/B</em>（MoE 权重按总参、激活按激活参）。27B QLoRA 实测约 26GB，单卡 48GB 即可训。</p></div>
+      <div class="card"><h3>4 · 早停指标</h3><p>结构化抽取必须用 <em>slot_f1 早停，不能用 loss</em>。loss 降而 F1 降是常态——模型学会更"流畅"但边界错的输出，只看 loss 会锁到最差 checkpoint。</p></div>
+      <div class="card"><h3>5 · 为什么必须微调</h3><p>意图理解是<em>标签体系对齐</em>问题，不是通用能力问题：IntentGrasp 上 17/20 模型低于随机基线。换更强的模型无效，钱要花在标注与微调上。</p></div>
+      <div class="card"><h3>6 · 部署框架</h3><p>通用高并发默认 <em>vLLM</em>；但做槽位抽取/JSON 输出选 <em>SGLang</em>——原生 FSM 约束解码，schema 违规率接近零，vLLM 要插件且不稳。</p></div>
+      <div class="card"><h3>7 · 8 卡策略</h3><p>稠密 27B → <em>每卡 1 副本</em>，别用 TP=8。MoE → 必须 TP/EP，且分水岭是<b>总显存 512GB 还是 1TB</b>（8×64 与 8×128 差一倍，正好卡住全量版）。</p></div>
+      <div class="card"><h3>8 · 成本真相</h3><p>昇腾 8 卡自建 DeepSeek V4 Flash 实测 <em>¥47.4/百万 token</em>，同模型 API 约 ¥1.9 → <b>自建贵 25 倍</b>。私有化是合规投资，不是省钱手段。</p></div>
+    </div>
+    <div class="note warn"><b>重要提醒：</b>文中性能数字分三类——<b>公开实测</b>（注明来源）、<b>公式估算</b>（给出推导）、<b>需你压测</b>（标 ⚠️）。生产决策必须以目标硬件实测校准，切勿把估算值当承诺。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="选型决策框架">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>选型 = 需求 × 合规 × 算力 × 生态</h1></div>
+  <div class="body">
+    <div class="grid4">
+      <div class="card"><h3>① 业务需求</h3><ul><li>能力维度：函数调用、长上下文、中文、推理、代码</li><li>按场景拆优先级</li></ul></div>
+      <div class="card"><h3>② 合规许可</h3><ul><li>能否商用？月活限制？</li><li>衍生条款（微调产物归属）</li></ul></div>
+      <div class="card"><h3>③ 算力预算</h3><ul><li>稠密：27B≈54GB(bf16)/14GB(4bit)、72B≈144GB</li><li>MoE 按<b>总参</b>算权重：320B-A18B ≈ 170GB(4bit)</li><li>部署时可用显存按 <b>×0.85</b> 折算</li></ul></div>
+      <div class="card"><h3>④ 工具链生态</h3><ul><li>vLLM / transformers / peft / LLaMA-Factory / ms-swift 支持度</li><li>量化与部署方案可选择性</li></ul></div>
+    </div>
+    <h3 style="margin-top:1.1rem">私有化部署的 4 个硬约束</h3>
+    <ul class="li compact">
+      <li><b>许可证</b>：商用合法性是第一道门槛。真正干净的是 <b>MIT（DeepSeek、GLM-5.3-Flash）</b>与 <b>Apache 2.0（Qwen3.8-27B）</b>。</li>
+      <li><b>显存预算</b>：决定模型档位与是否需要量化。注意 <b>MoE 的权重按总参算</b>，激活参数只影响算力。</li>
+      <li><b>GPU 型号</b>：4090(24G) / A100(80G) / 昇腾 910B(64G) / H200(141G) 能跑的档位完全不同，且 <b>8×64 与 8×128 差一倍</b>。</li>
+      <li><b>工具链生态</b>：优先选 vLLM/SGLang 原生支持的模型；<b>昇腾能推理但微调工具链（ms-swift/LLaMA-Factory）仍要求 N 卡</b>。</li>
+    </ul>
+    <div class="note"><b>经验法则：</b>分类/抽取等窄任务 → 27B 稠密微调（小模型 + 微调 > 大模型 + 提示词）；开放域理解与规划 → MoE 大模型；显存吃紧 → 27B QLoRA 微调 + 4bit 部署（代价是结构化输出掉点，需评估）。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="场景能力需求">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>按场景拆能力需求<span class="sub">同一个模型在不同场景的权重完全不同</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>场景</th><th>关键能力</th><th>优先级</th><th>说明</th></tr>
+      <tr><td><b>智能体 Agent</b></td><td>函数调用、指令遵循、结构化输出(JSON)、多轮、规划/推理</td><td><span class="tag">最高</span></td><td>工具调用 schema 遵循度直接决定 Agent 可用性</td></tr>
+      <tr><td><b>RAG 问答</b></td><td>长上下文、忠实性(不幻觉)、引用定位、检索-阅读协同、中文</td><td><span class="tag">高</span></td><td>上下文 ≥ 8K~32K；忠实性靠微调+提示词+检索共同保证</td></tr>
+      <tr><td><b>通用助手/知识问答</b></td><td>中文能力、通用知识、指令遵循</td><td>中</td><td>7B~32B 覆盖大多数内部场景</td></tr>
+      <tr><td><b>代码</b></td><td>代码生成、补全、单测</td><td>按需</td><td>代码专项模型或代码数据微调</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:1.1rem">
+      <div class="card"><h3>Agent 的硬指标</h3><ul><li>正确时机输出工具调用（而非闲聊）</li><li>参数符合工具 schema（字段/类型/枚举）</li><li>能消化工具返回结果继续推理</li></ul></div>
+      <div class="card"><h3>RAG 的硬指标</h3><ul><li>只依据检索内容作答、不编造</li><li>输出 [来源n] 引用定位</li><li>检索不到时诚实回答</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="国内开源模型盘点">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>2026 国内开源模型矩阵（可下载权重）<span class="sub">已全面 MoE 化 · 数字核至 2026-12</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>模型</th><th>总参 / 激活</th><th>许可证</th><th>结构要点</th><th>4bit 权重</th><th>适合</th></tr>
+      <tr><td><b>Qwen3.8-27B</b>（通义）</td><td class="num">28B 稠密</td><td><span class="tag">Apache 2.0</span></td><td>原生图文视频；262K→1M</td><td class="num">17GB</td><td><b>分类/抽取微调首选</b></td></tr>
+      <tr><td><b>Qwen3.8-Flash</b></td><td class="num">125B / 6B</td><td>社区许可 1.0</td><td>QSA + GDN 混合注意力</td><td class="num">~68GB</td><td>高频在线、开放域兜底</td></tr>
+      <tr><td><b>GLM-5.3-Flash</b>（智谱）</td><td class="num">320B / 18B</td><td><span class="tag">MIT</span></td><td>45 层；288 专家选 8；KDA + 稀疏 MLA；原生多模态</td><td class="num">~170GB</td><td>复杂任务、票据合同</td></tr>
+      <tr><td><b>DeepSeek V4 Flash</b></td><td class="num">284B / 13B</td><td><span class="tag">MIT</span></td><td>稀疏注意力，中小 MoE</td><td class="num">~85GB</td><td>高性价比铺量</td></tr>
+      <tr><td><b>DeepSeek V4.1 Flash</b></td><td class="num">763B / 8B</td><td><span class="tag">MIT</span></td><td>20 编码 + 20 解码；另有 196B Engram 记忆表</td><td class="num">446GB</td><td>长文本（需 8×80 起）</td></tr>
+      <tr><td><b>Kimi K3.1 Pro</b>（月暗）</td><td class="num">2.8T / 104B</td><td>自定义（受限）</td><td>93 层；896 专家选 16；KDA + Gated DSA</td><td class="num">1.56TB</td><td>能力上限（需 8×B300）</td></tr>
+    </table>
+    <div class="note good"><b>一句话选型：</b>能做微调、能进单机的只有 <em>Qwen3.8-27B</em>；要能力上限选 <em>GLM-5.3-Flash</em>（MIT，单机 8 卡可放）；DeepSeek V4.1 Flash 与 Kimi K3.1 Pro 在当前底盘下<b>只能 API</b>。</div>
+    <div class="note warn" style="margin-top:.5rem"><b>易混淆：</b>同一厂商有 Flash 与全量两套规格（如 GLM-5.3-Flash 320B vs GLM-5.3 743B；FP8 权重 756GB、4bit 约 390GB），报价与显存<b>不要混用</b>。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="第二梯队与国际对照">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>第二梯队 + 国际开源对照</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.5rem">中间档与备选（按需考察）</h3>
+        <table class="tbl">
+          <tr><th>模型</th><th>档位</th><th>许可</th><th>适合</th></tr>
+          <tr><td>Qwen3.8-2.4T</td><td class="num">2.4T / 95B</td><td>自定义（MaaS 门槛）</td><td>能力上限，1.32TB 需 8×288</td></tr>
+          <tr><td>DeepSeek V4 Pro</td><td class="num">1.6T / 49B</td><td><span class="tag">MIT</span></td><td>~820GB，超单机</td></tr>
+          <tr><td>GLM-5.3 全量</td><td class="num">743B / 39B</td><td>GLM-5.3 许可</td><td>4bit ~390GB，8×128 可上</td></tr>
+          <tr><td>MiniMax M4 / Step 5</td><td>多档</td><td>开源</td><td>多模态、Agent 备选</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:.6rem"><b>注意中间档的价值：</b>27B 与 2.4T 之间差距太大，<b>Qwen3.8-Flash（125B-A6B）</b>才是填补空白的实用档——激活仅 6B，单位成本低。</div>
+      </div>
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.5rem">国际开源（对照参考）</h3>
+        <table class="tbl">
+          <tr><th>模型</th><th>档位</th><th>许可</th><th>备注</th></tr>
+          <tr><td>Llama 4.x</td><td class="num">8B~405B</td><td>社区许可</td><td>月活&gt;7亿需申请；生态最广</td></tr>
+          <tr><td>Mistral Large 4</td><td class="num">—</td><td>Apache/商业</td><td>605GB，单机放不下</td></tr>
+          <tr><td>Hy4 / Hy4 Flash</td><td class="num">470B / 220B-A12B</td><td><b style="color:var(--bad)">自定义（需核）</b></td><td>Flash 4bit ~168GB 可落地</td></tr>
+          <tr><td>Gemma 3 / Phi-4</td><td class="num">2B~27B</td><td>Gemma/MIT</td><td>小模型、边缘场景</td></tr>
+        </table>
+        <div class="note" style="margin-top:.6rem"><b>结论：</b>中文场景优先国内模型；国际开源在中文与合规上均无优势，仅在小模型/边缘部署有性价比。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="许可证与可微调性">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>许可证自查 + 可微调性判断</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>商用前许可自查清单</h3>
+        <ul>
+          <li>查官方仓库 LICENSE 与 README 声明（<b>别信二手汇总表</b>）</li>
+          <li>区分宽松（Apache 2.0 / MIT）与自定义社区许可</li>
+          <li>关注<b>营收/MAU 门槛条款</b>：多数只对"以 API 转售模型能力"的巨型平台设闸</li>
+          <li>微调/蒸馏产物一般继承基座许可</li>
+          <li>嵌入自有产品通常<b>明确豁免</b>，转售 API 才受限</li>
+        </ul>
+        <div class="note warn" style="margin-top:.6rem">可微调是技术问题，可商用是法律问题，两者独立。</div>
+      </div>
+      <div class="card">
+        <h3>许可证风险实测（2026-12）</h3>
+        <table class="tbl">
+          <tr><th>模型</th><th>许可</th><th>风险</th></tr>
+          <tr><td>DeepSeek V4.1 Flash</td><td><b>MIT</b></td><td style="color:var(--good)">零</td></tr>
+          <tr><td>GLM-5.3-Flash</td><td><b>MIT</b></td><td style="color:var(--good)">零</td></tr>
+          <tr><td>Qwen3.8-27B</td><td>Apache 2.0</td><td style="color:var(--good)">零</td></tr>
+          <tr><td>Qwen3.8-Flash</td><td>社区许可 1.0</td><td style="color:var(--warn)">低（需核）</td></tr>
+          <tr><td>GLM-5.3 全量</td><td>GLM-5.3 许可</td><td style="color:var(--warn)">低（大厂门槛碰不到）</td></tr>
+          <tr><td>Kimi K3.1-Pro</td><td>受限许可</td><td style="color:var(--bad)">中（需法务）</td></tr>
+          <tr><td>腾讯 Hy 系</td><td>自定义</td><td style="color:var(--bad)">中（未公开全文）</td></tr>
+        </table>
+        <div class="note good" style="margin-top:.5rem"><b>实操：</b>双 MIT（DeepSeek V4.1 Flash + GLM-5.3-Flash）覆盖 80% 场景，法律成本为零。</div>
+      </div>
+    </div>
+    <p style="margin-top:.8rem;color:var(--muted);font-size:.9rem">参考：各模型官方仓库 LICENSE（务必查原仓，二手汇总表普遍滞后）· <a href="https://radarai.top/en/china-ai-open-source-models" style="color:var(--accent2)">China Open Source AI Models · RadarAI</a></p>
+  </div>
+</section>
+
+<section class="slide" data-title="可微调性四步判断">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>能否微调？四步判断<span class="sub">有权重 ≠ 能微调，这是最容易被忽略的门槛</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>判断项</th><th>怎么查</th><th>不过关的典型</th></tr>
+      <tr><td><b>① 有权重</b></td><td>HF / ModelScope 有仓库，transformers 可加载</td><td>闭源 API 模型（GPT / Gemini / 豆包）</td></tr>
+      <tr><td><b>② 有 chat template</b></td><td><code>tokenizer.chat_template</code> 非空，数据按它组织</td><td>早期基座模型，需自己拼模板</td></tr>
+      <tr><td><b>③ 框架能加载</b></td><td>LLaMA-Factory / ms-swift / TRL 已适配该架构</td><td><b>DeepSeek V4.1 Flash</b>：因果编码器-解码器 + Engram 表，主流训练框架都不认</td></tr>
+      <tr><td><b>④ 权重可训练</b></td><td>非量化感知训练（QAT）导出，可 dequant 后接 LoRA</td><td><b>Kimi K3.1 Pro</b>：MXFP4 权重，不能简单反量化后 LoRA</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card"><h3>实测可微调（4 个）</h3><ul class="compact">
+        <li><b>Qwen3.8-27B</b>：QLoRA 约 27GB，<b>单张 48GB 就能训</b>，三家框架全支持，Apache 2.0 → 首选</li>
+        <li><b>Qwen3.8-Flash</b>：QLoRA 约 90GB，2–4 卡，ms-swift 适配最好</li>
+        <li><b>GLM-5.3-Flash</b>：QLoRA 约 180GB，4–8 卡，Unsloth 有官方 MoE Split-LoRA 指南</li>
+        <li>Qwen3.8-2.4T：理论可训，实际成本不可接受</li>
+      </ul></div>
+      <div class="card"><h3>基本只能推理（2 个）</h3><ul class="compact">
+        <li><b>DeepSeek V4.1 Flash</b>：结构特殊，无框架适配，社区无成功案例</li>
+        <li><b>Kimi K3.1 Pro</b>：1.56TB + QAT 权重，等于"只能推理"</li>
+      </ul>
+      <div class="note bad" style="margin-top:.5rem"><b>选型铁律：</b>先确认"能不能微调"，再比"效果好不好"。挑了个效果最好但训不了的模型，项目直接卡死。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Agent 与 RAG 选型详解">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>智能体 &amp; RAG：选型详解</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>Agent：function calling 是核心</h3>
+        <ul>
+          <li>工作循环 = 观察 → 决策 → 调工具 → 消化结果</li>
+          <li>首选 <b>GLM-5.3-Flash</b>（原生多模态 + 工具调用，MIT）或 <b>Qwen3.8-Flash</b>（6B 激活，单位成本低）</li>
+          <li>开放域兜底：<b>Qwen3.8-Flash 125B</b>；需要极致能力才上闭源 API</li>
+          <li>工具参数格式用 <b>FSM 约束解码</b>（SGLang 原生）压到近零违规</li>
+          <li>目标指标：工具选择正确率、参数 schema 合规率、端到端完成率</li>
+        </ul>
+        <div class="note warn" style="margin-top:.5rem"><b>反例：</b>AutomationBench 上 MiniMax M3.1 Flash（$0.22/任务）得分 72.5%，高于 Claude Opus 5.5（$5.98，69.5%）——<b>总分第一 ≠ 你的 agent 任务第一</b>。</div>
+      </div>
+      <div class="card">
+        <h3>RAG：先别急着微调</h3>
+        <ul>
+          <li>先用通用 Instruct + 高质量提示词 + 好检索跑通，多数已可用</li>
+          <li>出现「忠实性不足 / 引用不稳 / 领域术语错」再微调</li>
+          <li>管线别忽略 <b>Embedding（bge-m3）+ Reranker</b></li>
+          <li>RAG 解决"知识新鲜/私有"，微调解决"行为/格式/风格"——<b>互补</b></li>
+          <li>数据：检索片段 + 问题 + 引用答案；负样本教"拒绝回答"</li>
+        </ul>
+        <div class="note bad" style="margin-top:.5rem"><b>但有一类必须微调：</b>意图分类与槽位抽取。公开基准显示这是<b>标签体系对齐</b>问题，靠提示词和换大模型都救不回来（见第 05 章）。</div>
+      </div>
+    </div>
+    <div class="note"><b>决策顺序：</b>需求（能力）→ 许可（合规）→ 算力（显存）→ 生态（工具链），四步过滤后剩下的就是答案。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="选型速查表">
+  <div class="shead"><span class="badge">01 · 模型选型</span><h1>私有化部署选型速查表</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>你的情况</th><th>推荐方案</th><th>权重显存</th><th>能否微调</th></tr>
+      <tr><td>单卡 48G · 分类/抽取</td><td><b>Qwen3.8-27B</b>（4bit 部署 / QLoRA 微调）</td><td class="num">17GB（4bit）/ 54GB（bf16）</td><td style="color:var(--good)">✅ 单卡即可</td></tr>
+      <tr><td>单卡 24G · 轻量分类</td><td>27B 4bit + 短上下文（2K），或退到更小的垂类模型</td><td class="num">17GB + KV 3GB</td><td style="color:var(--good)">✅ QLoRA 27GB 装不下，需 48G</td></tr>
+      <tr><td>2~4 卡 · 高频业务</td><td><b>Qwen3.8-Flash 125B-A6B</b>（激活仅 6B）</td><td class="num">~68GB（4bit）</td><td style="color:var(--good)">✅ QLoRA ~90GB</td></tr>
+      <tr><td>8×64（512GB）</td><td><b>GLM-5.3-Flash 320B-A18B</b>（MIT，多模态）</td><td class="num">~170GB（4bit）</td><td style="color:var(--warn)">⚠️ QLoRA ~180GB，4~8 卡</td></tr>
+      <tr><td>8×80（640GB）</td><td>上面全部可放 + DeepSeek V4 Flash 284B-A13B</td><td class="num">170GB / 85GB</td><td style="color:var(--warn)">⚠️ DeepSeek V4.1 Flash 446GB 仍放不下</td></tr>
+      <tr><td>1TB 以上（8×128）</td><td>GLM-5.3 全量 743B-A39B</td><td class="num">~390GB（4bit）</td><td style="color:var(--bad)">❌ 许可需审查</td></tr>
+      <tr><td>要能力上限</td><td><b>直接走 API</b>（Kimi K3.1 Pro 1.56TB / Qwen3.8-2.4T 1.32TB）</td><td class="num">—</td><td style="color:var(--bad)">❌ 单机放不下</td></tr>
+    </table>
+    <div class="note warn"><b>采购时问"总显存多少 GB"，别问"几张卡"。</b>8×64（512GB）和 8×80（640GB）只差 128GB，却正好卡住两个型号：512GB 打九折后可放 ≤400GB 权重，GLM-5.3 的 390GB 是极限（KV 只剩 70GB，跑不了长上下文），DeepSeek V4.1 Flash 的 446GB 直接放不下。</div>
+    <div class="note good"><b>下节预告：</b>选好模型后，决定微调成败的第一件事是 —— 数据。数据工程占微调项目 60%+ 的工作量。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="数据全景与规模">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>数据全景：从业务到训练集<span class="sub">质量 &gt; 数量；数据工程占微调项目 60%+ 工作量</span></h1></div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><span class="n">1</span><span class="t">业务数据/需求</span><span class="d">日志、工单、文档、对话记录</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">2</span><span class="t">原始语料</span><span class="d">采集 + 脱敏</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">3</span><span class="t">整理（格式化）</span><span class="d">Alpaca / ShareGPT 对话模板</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">4</span><span class="t">清洗</span><span class="d">去重 → 过滤 → 修复 → 质量打分</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">5</span><span class="t">质量评估 + 多样性分析</span><span class="d">定量体检 + 小规模试训 + 人工抽检</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">6</span><span class="t">训练集 / 验证集 / 测试集</span><span class="d">测试集必须与训练集去重</span></div>
+    </div>
+    <div class="grid3" style="margin-top:1rem">
+      <div class="card"><div class="kpi">1k~10k<small> 条</small></div><p>起步量级：LoRA 即可明显改变格式/语气/任务模式</p></div>
+      <div class="card"><div class="kpi">10k~100k<small> 条</small></div><p>社区主流指令数据集规模（质量 &gt; 数量）</p></div>
+      <div class="card"><div class="kpi">&gt;100k<small> 条</small></div><p>收益递减：更需关注配比、去重与训练成本</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="数据获取四来源">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>数据从哪来？四类来源</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>① 业务自有数据 <span class="tag">最优</span></h3><ul><li>工单、对话记录、日志、FAQ、内部文档</li><li>最贴合业务、含私有知识；但噪声大、含 PII</li><li>流程：先脱敏 → 再抽取问答对/对话轨迹</li></ul></div>
+      <div class="card"><h3>② 公开指令数据集</h3><ul><li>Alpaca(52k)、ShareGPT、UltraChat、OpenAssistant</li><li>中文：BELLE、Firefly(160万)、匠数、领域集（CAIL/金融/医疗/CodeAlpaca）</li><li>用前查许可；取高质量子集（Alpaca 风格含幻觉）</li></ul></div>
+      <div class="card"><h3>③ 合成数据 <span class="tag">低成本</span></h3><ul><li>强模型生成：指令生成/改写、对话轨迹、困难样本</li><li>优点：可规模化、可控多样性</li><li>缺点：带幻觉、风格趋同 → 必须抽检，坏样本率 &gt;10% 弃批</li></ul></div>
+      <div class="card"><h3>④ 人工标注 <span class="tag">最可靠</span></h3><ul><li>专家标注业务 QA、工具调用轨迹、偏好对(DPO)</li><li>用于：小规模高质量种子集（几百~几千条）+ 评估集</li></ul></div>
+    </div>
+    <div class="note good"><b>最佳实践·混合配比：</b>业务数据 60% + 领域公开 20% + 合成 15% + 通用保底 5%，再按任务重要性微调。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="标准格式与模板">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>整理成标准格式：Alpaca / ShareGPT</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">Alpaca 格式（单轮指令）</h3>
+        <div class="code">{<span class="c">"instruction"</span>: "请解释什么是LoRA。",
+  <span class="c">"input"</span>: "",   <span class="c">// 可选：附加输入</span>
+  <span class="c">"output"</span>: "LoRA是一种参数高效微调方法……"}</div>
+        <h3 style="color:var(--accent2);margin:.8rem 0 .4rem">ShareGPT 格式（多轮/Agent 轨迹，SFT 首选）</h3>
+        <div class="code">{<span class="c">"conversations"</span>: [
+  {<span class="c">"from"</span>: <span class="c">"system"</span>, <span class="c">"value"</span>: "你是智能客服……"},
+  {<span class="c">"from"</span>: <span class="c">"human"</span>, <span class="c">"value"</span>: "查余额"},
+  {<span class="c">"from"</span>: <span class="c">"gpt"</span>, <span class="c">"value"</span>: "{&quot;tool_calls&quot;:[…]}"},
+  {<span class="c">"from"</span>: <span class="c">"tool"</span>, <span class="c">"value"</span>: "{&quot;balance&quot;:1234.5}"},
+  {<span class="c">"from"</span>: <span class="c">"gpt"</span>, <span class="c">"value"</span>: "您的余额为1234.5元。"}
+]}</div>
+      </div>
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">整理 4 原则</h3>
+        <ul class="li">
+          <li><b>与基座 chat template 一致</b>：用 tokenizer.apply_chat_template 自动套模板</li>
+          <li><b>system 指令统一</b>：训练与部署保持一致，避免行为漂移</li>
+          <li><b>长短搭配</b>：长度分布覆盖实际场景</li>
+          <li><b>只对 assistant 输出算 loss</b>（mask 掉 system/user/tool）——SFT 标准做法</li>
+        </ul>
+        <div class="note">写一个 ETL 脚本把所有来源统一成同一 schema（如 instruction/input/output 或 messages），再入库。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="清洗流水线">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>数据清洗流水线<span class="sub">质量的第一道闸门</span></h1></div>
+  <div class="body">
+    <div class="grid4">
+      <div class="card"><h3>① 去重</h3><ul><li>精确去重：md5/sha1 哈希（公开数据重复率常 10%~30%）</li><li>语义去重：MinHash/LSH、embedding 相似度 &gt;0.95</li><li><b>验证/测试集必须与训练集去重</b></li></ul></div>
+      <div class="card"><h3>② 过滤</h3><ul><li>长度：&lt;10 token 无信息量 / 超 max_seq_len</li><li>语言：fastText 检测，中文场景去英文/乱码</li><li>质量分：规则或 LLM 打分，滤 &lt;3 分</li><li>有害/毒性：关键词 + 分类器</li></ul></div>
+      <div class="card"><h3>③ 修复</h3><ul><li>JSON 解析失败 → 修复或丢弃</li><li>HTML/转义残留 → 清洗标签</li><li>截断对话（无 assistant 结尾）→ 丢弃或补全</li><li>编码乱码 → UTF-8 校验修复</li></ul></div>
+      <div class="card"><h3>④ 质量打分</h3><ul><li>规则：长度、唯一性、可读性（困惑度）</li><li>模型：LLM-as-judge 打 1~5 分（相关性/正确性/有用性）</li><li>实践：只留高分或做分层采样</li></ul></div>
+    </div>
+    <div class="note bad"><b>合规底线 · PII 脱敏：</b>手机号、身份证、邮箱、密钥正则替换；企业数据必备，在整理阶段就做。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="数据体检">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>数据评估与诊断（训练前的"数据体检"）</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">定量分析</h3>
+        <table class="tbl">
+          <tr><th>维度</th><th>方法</th><th>健康信号</th></tr>
+          <tr><td>去重率</td><td>精确/语义去重</td><td>重复 &lt;5%</td></tr>
+          <tr><td>长度分布</td><td>token 直方图</td><td>覆盖目标场景</td></tr>
+          <tr><td>任务分布</td><td>意图/领域/难度统计</td><td>与业务需求对齐</td></tr>
+          <tr><td>质量分分布</td><td>LLM 打分直方图</td><td>高分占比高</td></tr>
+          <tr><td>指令多样性</td><td>embedding 聚类 / n-gram</td><td>簇多且分离</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">小规模试训（最有效的体检）</h3>
+        <ul class="li">
+          <li>取 200~500 条训练 + 200 条验证，跑 1~2 epoch LoRA</li>
+          <li>loss 不降/NaN → 数据格式或模板错误</li>
+          <li>抽样看生成是否"学会"了预期行为</li>
+        </ul>
+        <h3 style="color:var(--accent2);margin:.9rem 0 .4rem">人工抽检</h3>
+        <ul class="li">
+          <li>分层随机抽 100~300 条，双人标注</li>
+          <li>参考标准：正确性 ≥90%、格式合规 ≥95%</li>
+        </ul>
+        <div class="note warn">数据问题三表现：loss 异常、输出全是模板套话、特定 task 完全没学会。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="数据多样化与划分">
+  <div class="shead"><span class="badge">02 · 微调数据</span><h1>数据多样化 + 训练/验证/测试划分</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>多样化手段（防"偷懒"）</h3>
+        <ul class="compact">
+          <li><b>指令改写</b>：强模型改写 3~5 种问法</li>
+          <li><b>反向翻译</b>：中→英→中（需检查语义漂移）</li>
+          <li><b>负样本注入</b>：教"无法回答/应拒绝"</li>
+          <li><b>难度金字塔</b>：简单→多条件→多步推理</li>
+          <li><b>上下文多样性</b>：同 QA 配不同检索片段（RAG）</li>
+          <li><b>输出风格多样</b>：长度/详略/语气变化</li>
+          <li><b>任务类型多样</b>：问答/总结/改写/抽取/工具调用混合</li>
+        </ul>
+        <div class="note warn" style="margin-top:.5rem">多样性不足的表现：换问法就答不好；输出开头永远一样；self-BLEU 高。</div>
+      </div>
+      <div class="card">
+        <h3>数据划分</h3>
+        <table class="tbl">
+          <tr><th>集合</th><th>用途</th><th>比例</th></tr>
+          <tr><td>训练集</td><td>梯度更新</td><td class="num">80%~90%</td></tr>
+          <tr><td>验证集</td><td>监控 loss、早停、调参</td><td class="num">5%~10%</td></tr>
+          <tr><td>测试集</td><td>最终评估</td><td class="num">5%~10%</td></tr>
+        </table>
+        <ul class="li compact" style="margin-top:.6rem">
+          <li>验证/测试集与训练集<b>去重</b>（否则评估虚高）</li>
+          <li>测试集尽量用<b>真实业务分布</b>（真实问法而非合成问法）</li>
+          <li>测试集绝不参与训练与调参</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="微调方法选型">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>微调方法选型：LoRA / QLoRA / 全参</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>方法</th><th>原理</th><th>显存（27B 稠密）</th><th>适用</th><th>效果</th></tr>
+      <tr><td><b>全参微调</b></td><td>更新全部权重</td><td class="num">≈ 560GB+（28B×20GB/B）</td><td>数据量大、算力足</td><td>最好，但易过拟合/遗忘</td></tr>
+      <tr><td><b>LoRA</b></td><td>冻结原权重，训练低秩矩阵 A·B</td><td class="num">≈ 67GB（28B×2.4GB/B）</td><td>多卡、追求效果</td><td>接近全参，成本低</td></tr>
+      <tr><td><b>QLoRA</b> <span class="tag">首选</span></td><td>LoRA + 4bit NF4 量化基座 + 双重量化 + 分页优化器</td><td class="num">≈ 26GB（28B×1.0GB/B）</td><td><b>单张 48GB 可训</b></td><td>略低于 LoRA，可接受</td></tr>
+      <tr><td>DoRA/PiSSA 等</td><td>LoRA 改进变体</td><td>同 LoRA</td><td>追求更高效果</td><td>视实现而定</td></tr>
+    </table>
+    <div class="note"><b>记住三个系数就能估任何模型：</b>全参 20GB/B、LoRA 2.4GB/B、QLoRA 1.0GB/B（每十亿参数）。<br><b>MoE 必须拆开算</b>：权重按<b>总参</b>（320B），优化器状态与激活按<b>激活参</b>（18B）——所以 GLM-5.3-Flash 的 QLoRA 不是 320GB 而是约 180GB。</div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>可训练参数量估算</h3><div class="formula">可训练参数 ≈ Σ(权重行×列) × r × 2<span class="cm">（A、B 两个矩阵）</span><br>Qwen3.8-27B LoRA(r=16, 全线性层) ≈ 0.4~0.9 亿 <span class="cm">&lt;0.5%</span></div></div>
+      <div class="card"><h3>选择结论</h3><ul><li>私有化 + 单卡 48G → <b>QLoRA</b>（26GB，一天能迭代 3~4 版）</li><li>多卡、数据充足 → LoRA bf16</li><li>数据少（&lt;5k）时 LoRA/QLoRA 比全参更稳</li><li>27B 是"能微调"的天花板档，再大就只剩推理</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="LoRA 超参数">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>LoRA 核心超参数详解</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>参数</th><th>常用值</th><th>作用与经验</th></tr>
+      <tr><td><code>r</code>（秩）</td><td class="num">8~64</td><td>可学习参数量。小数据(≤5k)用 8~16；大数据/复杂任务用 32~64，r 与数据量正相关</td></tr>
+      <tr><td><code>alpha</code></td><td class="num">2×r</td><td>实际缩放 = alpha/r；alpha=2r 是社区默认</td></tr>
+      <tr><td><code>lora_dropout</code></td><td class="num">0.05~0.1</td><td>防过拟合；小数据 0.05，大数据 0.1</td></tr>
+      <tr><td><code>target_modules</code></td><td>全线性层</td><td>q,k,v,o,gate,up,down 全上效果最好；显存紧可只 q,v</td></tr>
+      <tr><td><code>bias</code></td><td>"none"</td><td>一般不改</td></tr>
+      <tr><td><code>task_type</code></td><td>"CAUSAL_LM"</td><td>因果语言模型</td></tr>
+    </table>
+    <div class="note"><b>经验：</b>LoRA 效果对 r 不敏感（8~64 差距小），<b>对学习率与数据质量更敏感</b>——先定数据，再调 lr。</div>
+    <div class="note bad"><b>MoE 微调多一个致命参数：router。</b>学习率超过 2e-4 时 router 熵会骤降、专家塌缩到 3~5 个——<b>loss 还在降，泛化已经崩了</b>。对策是冻结 router + 监控专家命中分布，这个监控比 loss 曲线重要。</div>
+    <div class="note warn"><b>还有一条能被追问倒的细节：</b>GDN / KDA 这类线性注意力层在部分训练框架里没有反向 kernel，<b>实际可训参数比你预期少 20~30%，别承诺"全层微调"</b>。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="训练脚本模板">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>训练脚本参数模板（LLaMA-Factory 风格）<span class="sub">工具链：LLaMA-Factory / ms-swift / TRL+PEFT / Axolotl</span></h1></div>
+  <div class="body">
+    <div class="code"><span class="c"># qlora_sft.yaml —— Qwen3.8-27B QLoRA，单卡 48G（A100/L40S）</span>
+model_name_or_path: Qwen/Qwen3.8-27B
+stage: sft
+finetuning_type: qlora        <span class="c"># lora / qlora / full</span>
+quantization_bit: 4           <span class="c"># NF4 + 双重量化，权重 27GB → 13.5GB</span>
+double_quantization: true
+lora_rank: 16                 <span class="c"># 数据 ≤5k 用 8~16；≥20k 用 32~64</span>
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: all
+learning_rate: 1.5e-4         <span class="c"># 27B 比 7B 更保守：1e-4 ~ 2e-4</span>
+num_train_epochs: 3.0
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 16  <span class="c"># 等效 batch = 2×16 = 32</span>
+max_seq_length: 2048
+warmup_ratio: 0.03
+lr_scheduler_type: cosine
+weight_decay: 0.01
+logging_steps: 10
+save_steps: 100
+eval_steps: 50                 <span class="c"># 评估比保存更密，才能抓到拐点</span>
+metric_for_best_model: slot_f1 <span class="c"># ← 关键：不是 loss</span>
+gradient_checkpointing: true
+optim: paged_adamw_8bit        <span class="c"># QLoRA 必须用分页优化器</span>
+bf16: true
+dataset: my_sft_data
+val_size: 0.05
+output_dir: outputs/qwen38-27b-qlora</div>
+    <div class="note good"><b>两个和旧版课件不一样的地方：</b><br>① <code>metric_for_best_model</code> 必须是 <b>slot_f1 / 业务指标</b>，不能是 loss——结构化抽取里 loss 降而 F1 降是常态（模型学会更"流畅"但边界错的输出），只看 loss 会选到最差的 checkpoint。<br>② <code>eval_steps</code> 要比 <code>save_steps</code> 更密，否则抓不到拐点，早停等于没做。</div>
+    <div class="note warn"><b>OOM 处理顺序：</b>降 per_device_batch → 开 grad_ckpt（已开）→ 缩 max_seq_length → 降 lora_rank → 换更短的 target_modules。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="训练超参速查">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>关键训练超参速查</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>参数</th><th>LoRA 建议</th><th>说明</th></tr>
+      <tr><td><b>learning_rate</b></td><td class="num">1e-4 ~ 3e-4</td><td>比全参高约 10 倍（全参 1e-5~2e-5）</td></tr>
+      <tr><td>等效 batch size</td><td class="num">16~64</td><td>= per_device_bs × grad_accum × 卡数</td></tr>
+      <tr><td><b>num_train_epochs</b></td><td class="num">1~3</td><td>LoRA 收敛快，&gt;3 易过拟合；数据少可 3~5（配早停）</td></tr>
+      <tr><td>max_seq_length</td><td>与部署一致或略短</td><td>太长 = 显存爆炸 + 训练慢</td></tr>
+      <tr><td>warmup</td><td>3%~5% 步数</td><td>稳定初期 loss</td></tr>
+      <tr><td>scheduler</td><td>cosine / linear</td><td>cosine 常用</td></tr>
+      <tr><td>weight_decay</td><td class="num">0.01</td><td>防过拟合</td></tr>
+      <tr><td>seed</td><td class="num">42</td><td>可复现</td></tr>
+    </table>
+    <div class="note warn"><b>关键杠杆：</b>max_seq_length 2048→4096 通常显存近似翻倍、速度近半；OOM 时优先降 per_device_batch、开 grad_ckpt、缩 max_seq_length。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="显存估算">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>训练资源估算：显存</h1></div>
+  <div class="body">
+    <div class="formula">训练显存 ≈ 模型权重 + 优化器状态 + 梯度 + 激活值 + 碎片<br><span class="cm">Qwen3.8-27B QLoRA（4bit 基座 + bf16 LoRA）实测拆解：</span><br>　权重 13.5GB + 激活(含 grad_ckpt) 8GB + LoRA 参数与梯度 0.7GB + 框架/CUDA 开销 3.5GB ≈ <b>26GB</b></div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>按参数量线性估算（最好记）</h3><div class="formula">全参 bf16 ≈ 参数量B × 20GB<br>LoRA bf16 ≈ 参数量B × 2.4GB<br>QLoRA  ≈ 参数量B × 1.0GB</div><p style="font-size:.9rem;color:var(--muted)">例：28B QLoRA ≈ 28GB（实测 26GB，误差 7%，够用）；28B LoRA ≈ 67GB；28B 全参 ≈ 560GB</p></div>
+      <div class="card"><h3>选 QLoRA 的真正理由</h3><ul class="li compact"><li>不是省显存，而是<b>让"单卡迭代"成立</b></li><li>26GB → 48G 卡上能跑，不必排队等 8 卡</li><li>900 步、A100 上约 2 小时，一天能迭代 3~4 版</li><li>换成 125B 就变成一天一版，<b>差的是节奏不是钱</b></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="步数与时长估算">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>步数与训练时长估算路径</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>步数公式</h3><div class="formula">每 epoch 步数 = ⌈样本数 / 等效batch⌉<br>等效batch = per_device_bs × grad_accum × GPU数<br>总步数 = 每 epoch 步数 × epochs</div><div class="note">算例：10k 条、bs=4、accum=8 → 等效32 → 313 步/epoch → 2 epochs = <b>626 步</b></div></div>
+      <div class="card"><h3>时长公式</h3><div class="formula">总时长 ≈ 总步数 × 每步耗时<br>或：训练token总量 ÷ tokens/s</div><ul class="li compact"><li>27B QLoRA 每步：A100 约 10~25s（seq≈2048, bs≈2×accum16）</li><li>训练吞吐：27B QLoRA 单卡 A100 ≈ 300~600 tokens/s</li><li>算例：10k×800token×3ep=24M token ÷ 450 ≈ <b>15 小时</b></li><li>等价脚本：<b>900 步 × 约 8s = 2 小时</b>（数据 6k 条、2 epoch 口径）</li></ul></div>
+    </div>
+    <table class="tbl" style="margin-top:1rem">
+      <tr><th>GPU</th><th>方案</th><th>预估时长（27B QLoRA，10k 条×3ep，seq~2k）</th></tr>
+      <tr><td>RTX 4090 24G</td><td>放不下（26GB &gt; 24GB）</td><td class="num">需缩 seq 或降 rank</td></tr>
+      <tr><td>A100-80G / L40S 48G</td><td>QLoRA（bs2 + accum16）</td><td class="num">12~18 小时</td></tr>
+      <tr><td>4×A100</td><td>LoRA bf16 或 QLoRA 加大 batch</td><td class="num">3~5 小时</td></tr>
+    </table>
+    <div class="note warn">以上为经验量级，<b>先跑 50 步计时再外推</b>最准。注意 27B 比 7B 慢 4~5 倍，不是 4 倍参数量那么简单——QLoRA 的反量化有额外开销。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="MoE 微调专项">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>MoE 微调：三条与稠密完全不同的约束</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>约束</th><th>具体表现</th><th>对策</th></tr>
+      <tr><td><b>① 显存不能按激活参算</b></td><td>GLM-5.3-Flash 激活 18B，但权重 320B 全驻留；QLoRA 约 180GB 而非 40GB</td><td>4~8 卡；权重按<b>总参</b>、优化器与激活按<b>激活参</b>分开估</td></tr>
+      <tr><td><b>② 路由崩塌</b></td><td>lr &gt; 2e-4 时 router 熵骤降，专家塌缩到 3~5 个；<b>loss 还在降，泛化已经崩了</b></td><td>冻结 router、lr ≤ 1.5e-4、<b>监控专家命中分布</b>（比 loss 曲线重要）</td></tr>
+      <tr><td><b>③ 线性注意力层没有反向 kernel</b></td><td>GDN / KDA 层在部分框架里不支持训练，<b>实际可训参数比预期少 20~30%</b></td><td>别承诺"全层微调"；先 print 一遍可训练参数名清单</td></tr>
+    </table>
+    <div class="note good" style="margin-top:.8rem"><b>目前唯一给了现成 MoE 微调路径的是 Unsloth</b>（官方 MoE Split-LoRA 指南）。LLaMA-Factory / ms-swift 对 MoE 的适配以稠密逻辑为主，需要手工改 target_modules 与路由层冻结。<b>四家里 DeepSeek V4.1 Flash 因因果编码器-解码器 + Engram 结构，主流框架都不认，等于只能推理。</b></div>
+    <div class="note warn"><b>工程建议：</b>如果业务只需要"分类 / 抽取 / 格式归一"这类窄任务，<b>不要上 MoE 微调</b>——27B 稠密 QLoRA 单卡就能做，效果差距远小于工程复杂度差距。MoE 留给"需要开放域理解且必须私有化"的场景。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="训练问题排查">
+  <div class="shead"><span class="badge">03 · 训练过程</span><h1>常见训练问题排查表</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>现象</th><th>原因</th><th>处理</th></tr>
+      <tr><td>loss = NaN</td><td>lr 过大 / fp16 溢出 / 数据含 NaN</td><td>降 lr、换 bf16、查数据</td></tr>
+      <tr><td>loss 不下降</td><td>数据格式错 / chat template 未生效 / lr 过小</td><td>查模板、查 mask、升 lr</td></tr>
+      <tr><td>OOM</td><td>batch/seq 过大</td><td>降 bs、开 grad_ckpt、缩 seq、QLoRA</td></tr>
+      <tr><td>训练快但效果差</td><td>数据质量/多样性不足</td><td>回到数据章查数据</td></tr>
+      <tr><td>输出模板化/复读</td><td>多样性不足 / 过拟合</td><td>加多样性、降 epochs、早停</td></tr>
+      <tr><td>基座能力退化</td><td>epochs 过多 / 数据太偏</td><td>降 epochs、混通用数据、评估通用能力</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="监控指标全景">
+  <div class="shead"><span class="badge">04 · 监控与终止</span><h1>训练监控：看什么指标</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>训练侧（每 N 步记录）</h3>
+        <table class="tbl">
+          <tr><th>指标</th><th>健康信号</th></tr>
+          <tr><td>train loss</td><td>平稳下降，终值 0.3~1.0</td></tr>
+          <tr><td>grad norm</td><td>平稳；爆炸 → 降 lr</td></tr>
+          <tr><td>lr 曲线</td><td>warmup 后衰减</td></tr>
+          <tr><td>throughput</td><td>样本/s、token/s 稳定</td></tr>
+          <tr><td>显存占用</td><td>接近上限但未 OOM</td></tr>
+          <tr><td>GPU 利用率</td><td>&gt;80%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>验证侧（每 N 步/每 epoch）</h3>
+        <table class="tbl">
+          <tr><th>指标</th><th>用途</th></tr>
+          <tr><td>eval loss</td><td>参考，<b>不作终止依据</b></td></tr>
+          <tr><td><b>验证业务指标</b></td><td><b>终止判断主指标</b>：slot_f1 / 句准 / 工具格式正确率</td></tr>
+          <tr><td>生成抽样</td><td>每 200~500 步人工/LLM 看输出</td></tr>
+          <tr><td><b>MoE：专家命中分布</b></td><td>检测路由崩塌（比 loss 更重要）</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:.6rem"><b>训练前先记录基座基线</b>（业务指标 + 抽样输出）——没有基线就无法判断微调是否在改进。<b>eval loss 降而 F1 降是结构化任务里的常态</b>，只看 loss 会选到最差的 checkpoint。</div>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:.8rem">
+      <div class="card"><h3>wandb</h3><p>曲线/对比/协作，最流行（推荐）</p></div>
+      <div class="card"><h3>TensorBoard</h3><p>轻量本地快速查看</p></div>
+      <div class="card"><h3>日志+脚本</h3><p>零依赖，离线/无网环境</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="终止判断">
+  <div class="shead"><span class="badge">04 · 监控与终止</span><h1>何时终止训练？<span class="sub">核心：看验证集，不看训练集</span></h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>主原则</h3>
+        <ul class="li">
+          <li>训练 loss 持续下降 <b>不代表变好</b>（可能过拟合）</li>
+          <li><b>主指标应是业务指标，不是 loss</b>：结构化抽取里 loss 降而 F1 降很常见——模型学会更"流畅"但边界错的输出</li>
+          <li>早停规则：连续 patience 次（3~5）未创最佳 → 停止并恢复最佳 checkpoint</li>
+        </ul>
+        <div class="code"><span class="c"># transformers 早停配置 —— 注意指标</span>
+TrainingArguments(
+  load_best_model_at_end=True,
+  metric_for_best_model=<span class="c">"slot_f1"</span>,
+  greater_is_better=True)</div>
+      </div>
+      <div class="card">
+        <h3>两种补充策略</h3>
+        <ul class="li">
+          <li><b>业务指标终止</b>：停在业务指标峰值点（而非 loss 最低点）——<b>两者冲突时以业务指标为准</b></li>
+          <li><b>固定预算式</b>：无验证集/时间紧，按预估步数跑固定 epochs（如 3），跑完统一评估，不满意再续训</li>
+        </ul>
+        <div class="note good" style="margin-top:.6rem">LoRA/QLoRA 1~3 epochs 内收敛；超过 3 epochs 警惕过拟合。<code>eval_steps</code> 要比 <code>save_steps</code> 更密，否则抓不到拐点。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="过拟合与遗忘">
+  <div class="shead"><span class="badge">04 · 监控与终止</span><h1>过拟合信号 + 灾难性遗忘监控</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>过拟合信号</h3>
+        <table class="tbl">
+          <tr><th>信号</th><th>说明</th></tr>
+          <tr><td>train↓ 而 eval↑</td><td>最典型判决性证据</td></tr>
+          <tr><td>输出复读/模板化</td><td>多样性丢失</td></tr>
+          <tr><td>输出变长且空话多</td><td>学会"说废话"</td></tr>
+          <tr><td>eval 指标先升后降</td><td>倒 U 形 → 取峰值 checkpoint</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>灾难性遗忘监控</h3>
+        <ul class="li">
+          <li>LoRA 遗忘比全参轻，但数据极偏时仍会发生</li>
+          <li>训练前/后跑<b>通用能力小评测</b>（MMLU/C-Eval 抽样）</li>
+          <li>通用分掉 &lt;5%：可接受；掉 &gt;10%：降 epochs、加通用混合、减小 lr</li>
+          <li>全程每 epoch 跑一次通用抽样，画"业务 vs 通用"双曲线</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note"><b>本质：</b>微调是"能力再分配"——业务能力上升的同时监控通用能力，避免捡了芝麻丢了西瓜。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="训练驾驶舱">
+  <div class="shead"><span class="badge">04 · 监控与终止</span><h1>训练"驾驶舱"检查清单</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>✓ 必做</h3><ul class="li">
+        <li>wandb/日志在跑（loss、grad norm、lr、throughput、显存）</li>
+        <li>eval loss 曲线 + 早停开启</li>
+        <li>每 N 步生成抽样人工查看</li>
+        <li>每 epoch 跑通用能力抽样（防遗忘）</li>
+        <li>训练前已记录基座基线</li>
+        <li>checkpoint 定期保存、可恢复</li>
+        <li>结束锁定 best checkpoint（按 eval loss 或业务指标）</li>
+      </ul></div>
+      <div class="card"><h3>✓ 中断恢复</h3><ul class="li">
+        <li>训练中断（掉电/OOM/kill）：按 save_steps 保存的 checkpoint 续训</li>
+        <li>重启：<code>--resume_from_checkpoint outputs/.../checkpoint-600</code></li>
+        <li>重要实验 save_steps 设小（100~200 步）</li>
+        <li>多卡 DeepSpeed/FSDP 注意其自身 checkpoint 格式</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="评估体系总览">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>微调后评估：三层体系</h1></div>
+  <div class="body">
+    <div class="grid3">
+      <div class="card"><h3>① 通用能力</h3><p>基座没坏（防遗忘）</p><ul class="compact"><li>MMLU / C-Eval / CMMLU</li><li>GSM8K / HumanEval / BBH</li></ul></div>
+      <div class="card"><h3>② 业务能力 <span class="tag">核心</span></h3><p>微调有没有用</p><ul class="compact"><li>自建 held-out 业务测试集</li><li>任务指标：准确率/F1/格式正确率</li><li>LLM-as-judge + 人工 A/B</li></ul></div>
+      <div class="card"><h3>③ 专项评测</h3><p>场景验证</p><ul class="compact"><li>RAG：RAGAS 四指标</li><li>Agent：工具调用正确率、任务完成率</li><li>代码/数学/多模态按需</li></ul></div>
+    </div>
+    <div class="note"><b>横切要求：</b>固定基线（微调前基座）、固定采样（temperature=0）、测试集与训练集去重、一次跑全、上线前人工复查。</div>
+    <div class="note bad"><b>教训：</b>单一指标（如 loss）不足以评估 LLM——必须 任务集 + 指标 + 基线对比 + 人工抽检 四件套。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="通用能力评测">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>第一层：通用能力评测（防遗忘基线）</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>基准</th><th>内容</th><th>说明</th></tr>
+      <tr><td><b>MMLU</b></td><td>57 学科选择题（英文）</td><td>通用知识</td></tr>
+      <tr><td><b>C-Eval / CMMLU</b></td><td>中文知识选择题</td><td><b>中文通用能力（国内必跑）</b></td></tr>
+      <tr><td><b>GSM8K</b></td><td>小学数学应用题</td><td>基础推理</td></tr>
+      <tr><td><b>HumanEval</b></td><td>代码生成</td><td>代码能力</td></tr>
+      <tr><td><b>BBH</b></td><td>23 项复杂推理</td><td>推理能力</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card"><h3>做法</h3><ul class="li"><li>微调前/后各跑一次，对比分数</li><li>掉 &gt;5~10% → 检查过拟合/遗忘</li></ul></div>
+      <div class="card"><h3>工具与成本</h3><ul class="li"><li>lm-evaluation-harness、OpenCompass（中文友好）</li><li>时间有限：C-Eval 抽样 + GSM8K 抽样即可</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="业务能力评测">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>第二层：业务能力评测（核心）</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>构建业务测试集（关键）</h3>
+        <ul class="li compact">
+          <li>来源：<b>真实业务数据 held-out</b>（未参与训练/验证）</li>
+          <li>规模：每类任务 50~300 条，分层</li>
+          <li>覆盖：难度梯度、边界情况（拒绝/信息不足/长文本/多轮）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>任务化指标（自动计算）</h3>
+        <table class="tbl">
+          <tr><th>任务</th><th>指标</th></tr>
+          <tr><td>分类/抽取</td><td>Accuracy、P/R/F1</td></tr>
+          <tr><td>摘要/翻译</td><td>ROUGE/BLEU（仅供参考）</td></tr>
+          <tr><td>结构化输出</td><td><b>格式正确率</b>、schema 匹配率</td></tr>
+          <tr><td>工具调用</td><td>工具选择/参数正确率</td></tr>
+          <tr><td>RAG 问答</td><td>忠实性、引用命中率</td></tr>
+          <tr><td>指令遵循</td><td>规则检查</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="note warn"><b>注意：</b>BLEU/ROUGE 与人类相关性弱，只能做辅助参考；生成质量主评用 LLM-judge + 人工。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="意图分类专项评估">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>意图分类专项：一个必须自建评测集的理由<span class="sub">2026 年 IntentGrasp 基准的结论，直接改变技术方案</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>指标</th><th>结果</th></tr>
+      <tr><td>前沿模型最好成绩（GPT-5.4 / Gemini-3.1-Pro / Claude-Opus-4.7 等 20 个模型）</td><td class="num">All Set &lt; 60%，Gem Set &lt; 25%</td></tr>
+      <tr><td>随机猜测基线</td><td class="num">15.2%</td></tr>
+      <tr><td><b>低于随机基线的模型</b></td><td class="num" style="color:var(--bad)"><b>17 / 20</b></td></tr>
+      <tr><td>人类水平</td><td class="num">81.1%</td></tr>
+      <tr><td>在意图数据上微调（IFT）的增益</td><td class="num" style="color:var(--good)">All Set +30 F1，Gem Set +20 F1</td></tr>
+    </table>
+    <div class="note bad"><b>这解释了为什么"换个更强的模型"对意图分类无效</b>：这不是通用能力问题，是<b>标签体系对齐</b>问题。所以预算应该花在<b>标注和微调</b>上，而不是花在升级模型上。</div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>Slice 分析比平均值重要</h3><ul class="li compact"><li>必须报"最差的三个意图类"和"最差的三个槽位"</li><li>只报平均 F1 的评估，几乎必然被追问倒</li><li>长尾类样本数 &lt;20 的，先补数据再谈模型</li></ul></div>
+      <div class="card"><h3>中文最贴近业务的公开集</h3><ul class="li compact"><li><b>FewJoint</b>（讯飞真实域）：59 域 / 143 意图 / 205 槽位</li><li>3-shot 句准仅 39.0% —— 说明 few-shot 不可用</li><li>微调后槽位 F1：40.37 → 61.79（<b>+21 点</b>），意图只 +4 点</li><li>结论：<b>槽位必须微调，意图可以 few-shot</b></li></ul></div>
+    </div>
+    <div class="note good"><b>能直接指导方案的一句话：</b>槽位抽取的收益在微调，意图分类的收益在标签体系——两者的工程投入方向完全不同，别用同一套方案套。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="LLM-judge 与人工评估">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>LLM-as-judge + 人工评估</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>LLM-as-judge（自动评估生成质量）</h3>
+        <ul class="li">
+          <li>强模型（GPT-4/DeepSeek/Qwen-Max）按 rubric 打分 1~5 或 A/B 对比</li>
+          <li>优点：规模化、可复现；缺点：judge 偏差、成本</li>
+          <li>实践：固定 prompt 与温度(0)；输出 JSON 分数</li>
+          <li><b>一致性校验</b>：抽样与人工评分对比，相关性 ≥0.7 才可信</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>人工评估（终极标准）</h3>
+        <ul class="li">
+          <li><b>双盲 A/B</b>：微调前 vs 微调后同题对比，盲选更优</li>
+          <li>维度：正确性、相关性、完整性、格式、语气</li>
+          <li>样本：每维度 100~200 条；多人标注算一致率(Kappa)</li>
+          <li>通过标准参考：业务正确性 ≥90% 可上线（敏感场景更高）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note"><b>防偏见：</b>"judge 偏爱更长的回答"是常见系统性偏差——固定 rubric、长度盲评、多 judge 投票可缓解。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="RAG 与 Agent 专项评估">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>专项评估：RAG（RAGAS）+ Agent（工具调用）</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>RAG 四指标（RAGAS）</h3>
+        <table class="tbl">
+          <tr><th>指标</th><th>含义</th></tr>
+          <tr><td><b>Faithfulness 忠实性</b></td><td>回答是否可被检索上下文支撑（幻觉检测核心）</td></tr>
+          <tr><td>Answer Relevance</td><td>回答是否切题</td></tr>
+          <tr><td>Context Precision</td><td>检索内容与问题相关比例</td></tr>
+          <tr><td>Context Recall</td><td>标准答案能被检索到的比例</td></tr>
+        </table>
+        <ul class="li compact"><li>微调前后各跑，看生成侧指标是否提升</li><li>补充人工：引用编号对应真实段落、无结果时诚实回答</li></ul>
+      </div>
+      <div class="card">
+        <h3>Agent 指标</h3>
+        <table class="tbl">
+          <tr><th>指标</th><th>定义</th></tr>
+          <tr><td>工具选择正确率</td><td>该调的工具是否选对</td></tr>
+          <tr><td>参数 schema 遵循率</td><td>arguments 合法 JSON 且字段匹配</td></tr>
+          <tr><td><b>任务完成率</b></td><td>端到端多轮任务达成</td></tr>
+          <tr><td>步数/调用次数</td><td>效率（越少越好）</td></tr>
+          <tr><td>兜底正确率</td><td>无法完成时礼貌拒绝而非瞎编</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:.5rem">Agent 是<b>多轮</b>评估，单轮指标会高估端到端成功率。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="评估执行规范">
+  <div class="shead"><span class="badge">05 · 微调后评估</span><h1>评估执行规范 + 结果表模板</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>执行规范 5 条</h3><ul class="li">
+        <li>① 固定基线：微调前基座 / 微调后 / 可选更大模型对照</li>
+        <li>② 固定采样：temperature=0 保证可复现；稳定性测试 0.7 多次采样看方差</li>
+        <li>③ 测试集与训练集去重</li>
+        <li>④ 一次跑全：通用 + 业务 + 专项，输出对比表</li>
+        <li>⑤ 上线前随机 100 条真实流量样本人工复查</li>
+      </ul></div>
+      <div class="card"><h3>评估结果表模板</h3>
+        <table class="tbl">
+          <tr><th>评测项</th><th>微调前</th><th>微调后</th><th>结论</th></tr>
+          <tr><td>C-Eval（抽样）</td><td class="num">58.2</td><td class="num">56.9</td><td>可接受</td></tr>
+          <tr><td>业务准确率</td><td class="num">72.0</td><td class="num">88.5</td><td><b>✅ 目标达成</b></td></tr>
+          <tr><td>工具格式正确率</td><td class="num">65.0</td><td class="num">95.0</td><td>✅</td></tr>
+          <tr><td>RAG Faithfulness</td><td class="num">0.72</td><td class="num">0.85</td><td>✅</td></tr>
+          <tr><td>人工 A/B 胜率</td><td>-</td><td class="num">72%</td><td>✅</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="部署全流程">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>部署全流程总览</h1></div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><span class="n">1</span><span class="t">微调产物（adapter）</span><span class="d">LoRA A·B 权重</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">2</span><span class="t">合并权重 或 动态加载 adapter</span><span class="d">merge_and_unload() / --enable-lora</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">3</span><span class="t">量化（可选）</span><span class="d">AWQ/GPTQ INT4，按显存预算</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">4</span><span class="t">推理框架</span><span class="d">vLLM / SGLang / TensorRT-LLM / llama.cpp</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">5</span><span class="t">服务化 + 网关</span><span class="d">OpenAI 兼容 API / Nginx / K8s</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">6</span><span class="t">高并发压测</span><span class="d">QPS/延迟/显存/KV cache 验证</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">7</span><span class="t">上线监控</span><span class="d">吞吐、延迟、显存、错误率</span></div>
+    </div>
+    <div class="note" style="margin-top:.8rem"><b>合并 vs 动态：</b>合并（merge_and_unload 导出普通权重）部署简单、零额外开销，<b>推荐</b>；动态（--enable-lora）适合多 adapter 切换/AB 实验，但占额外显存、首 token 略慢。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="推理加速技术">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>推理加速技术全景</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>技术</th><th>原理</th><th>效果</th></tr>
+      <tr><td><b>Continuous Batching</b></td><td>迭代级调度，随时插入新请求</td><td>吞吐 2~10×（对比静态 batching）</td></tr>
+      <tr><td><b>PagedAttention</b></td><td>KV cache 分页管理，消除碎片与预留浪费</td><td>显存利用率↑，支持更多并发</td></tr>
+      <tr><td><b>Prefix Caching</b></td><td>相同 system/检索前缀只算一次</td><td>TTFT 大降、吞吐↑（RAG/Agent 极有效）</td></tr>
+      <tr><td>Chunked Prefill</td><td>长 prompt 切块与 decode 混合调度</td><td>降 TTFT 尖峰、吞吐更稳</td></tr>
+      <tr><td>KV cache 量化</td><td>FP8/INT8 存储 KV</td><td>KV 显存减半</td></tr>
+      <tr><td>权重量化</td><td>AWQ/GPTQ/FP8/INT4</td><td>显存 4~8× 下降</td></tr>
+      <tr><td><b>FSM 约束解码</b> <span class="tag">结构化必选</span></td><td>用正则/JSON Schema 在采样时剪枝，非法 token 概率归零</td><td>schema 违规率→接近 0</td></tr>
+      <tr><td>投机解码</td><td>小模型草稿 + 大模型验证</td><td>decode 提速 1.5~3×（长文本有效）</td></tr>
+      <tr><td>FlashAttention</td><td>融合 attention 内核</td><td>省显存、提速（vLLM 默认）</td></tr>
+    </table>
+    <div class="note good"><b>框架选择不再"默认 vLLM"：</b><br>· <b>要槽位抽取 / JSON 输出</b> → <b>SGLang</b>，FSM 约束解码是引擎级原生能力；vLLM 要靠 <code>guided_json</code> 插件，版本间还不稳。<b>这一条足以决定框架。</b><br>· <b>要生态与工具链</b> → vLLM（社区最大，昇腾有 vLLM-Ascend 官方适配）。<br>· 两者都支持 Continuous Batching / PagedAttention / Prefix Caching，差异在结构化输出与多卡并行策略。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="vLLM 启动参数">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>vLLM 启动参数设置</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <div class="code">python -m vllm.entrypoints.openai.api_server \
+  --model /path/to/merged-27b \
+  --served-model-name cls-model \
+  --tensor-parallel-size 1 \
+  --dtype bfloat16 \
+  --gpu-memory-utilization 0.85 \
+  --max-model-len 4096 \
+  --max-num-seqs 64 \
+  --max-num-batched-tokens 8192 \
+  --enable-prefix-caching \
+  --enable-chunked-prefill \
+  --kv-cache-dtype fp8 \
+  --block-size 16 \
+  --port 8000</div>
+        <div class="note warn" style="margin-top:.6rem"><b>三个默认值要改掉：</b><code>max-num-seqs</code> 从 256 降到 64——27B 的 KV 是 7B 的 4.6 倍，256 并发在 2K 下要 128GB；<code>max-model-len</code> 按业务定，分类/抽取 4K 足够；<code>kv-cache-dtype fp8</code> 是<b>性价比最高的一档</b>，KV 减半即并发翻倍，而精度损失远小于权重量化。</div>
+      </div>
+      <div>
+        <table class="tbl">
+          <tr><th>参数</th><th>调优经验</th></tr>
+          <tr><td><code>gpu-memory-utilization</code></td><td>0.85~0.95，剩余自动给 KV cache</td></tr>
+          <tr><td><code>max-model-len</code></td><td>= 业务最长上下文+生成；越大 KV 占越多、并发越小</td></tr>
+          <tr><td><code>max-num-seqs</code></td><td>并发上限阀；64/128/256 逐档压测</td></tr>
+          <tr><td><code>max-num-batched-tokens</code></td><td>单步 token 预算，配合 chunked prefill</td></tr>
+          <tr><td><code>enable-prefix-caching</code></td><td>RAG（文档片段）/Agent（system）收益最大</td></tr>
+          <tr><td><code>tensor-parallel-size</code></td><td>模型放得下单卡就用 1</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="推理显存公式">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>部署显存公式：权重 + KV cache</h1></div>
+  <div class="body">
+    <div class="formula">总显存需求 ≈ 模型权重 + KV cache + 激活/临时 + 运行时开销<br><br><span class="cm">① 权重（Qwen3.8-27B）：</span>bf16 ≈ 56GB；4bit ≈ 17GB；FP8 ≈ 28GB<br><span class="cm">② 单序列 KV（每 token）：</span><br>　KV_bytes = 2 × n_layers × n_kv_heads × head_dim × dtype_bytes<br><span class="cm">③ 全部并发 KV = 单序列KV × 平均序列长 × 并发数</span><br><span class="cm">④ 并发上限 = (可用显存 − 权重 − 开销) ÷ 单序列KV</span></div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>算例：Qwen3.8-27B</h3><div class="formula">64层 × GQA(8) × 128 × 2B × 2<br>= 262,144 B ≈ <b>256 KB/token</b>（bf16）<br>= <b>128 KB/token</b>（fp8 KV）<br>单序列 8K ≈ 2GB<br>单卡 A100 bf16（可用 68GB）：KV 池 9GB → 2K 只够 <b>17 路</b>，8K 只剩 <b>5 路</b></div></div>
+      <div class="card"><h3>三条结论</h3><ul class="li"><li><b>27B 的 KV 是 7B 的 4.6 倍</b>，同一个并发数下显存需求完全不同</li><li><b>长上下文直接吃并发</b>：2K→8K 并发掉 4.6 倍，所以要做上下文分级</li><li><b>KV 量化比权重量化更划算</b>：KV int8 让并发翻倍；权重量化只省显存，不增并发</li></ul></div>
+    </div>
+    <div class="note warn"><b>这是最容易报错预算的地方：</b>按 7B 时代"2K×100 并发≈11GB"的直觉去套 27B，会低估 4.6 倍——实际要 51GB，直接撑爆单卡。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="并发指标与估算">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>高并发指标 + 容量估算路径</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>指标</th><th>含义</th><th>典型 SLA</th></tr>
+      <tr><td><b>QPS/RPS</b></td><td>每秒请求数</td><td>按业务量定</td></tr>
+      <tr><td><b>TTFT</b></td><td>首 token 延迟（体验关键）</td><td>P95 &lt; 1~2s</td></tr>
+      <tr><td><b>TPOT/ITL</b></td><td>每输出 token 延迟</td><td>通常 &lt; 50ms/token</td></tr>
+      <tr><td>Output throughput</td><td>系统总生成吞吐 (tokens/s)</td><td>越高越好</td></tr>
+      <tr><td>并发数</td><td>同时处理请求数（容量）</td><td>与资源挂钩</td></tr>
+      <tr><td>错误率/超时率</td><td>稳定性</td><td>&lt; 1%</td></tr>
+    </table>
+    <div class="formula" style="margin-top:.8rem">所需 QPS × 平均输出 token = 所需输出吞吐(tokens/s)<br>所需吞吐 ÷ 单实例吞吐 = 实例数<br><span class="cm">例：5 QPS × 150 token = 750 tok/s ÷ 250 tok/s（27B 4bit 单卡）≈ 3 实例</span></div>
+    <div class="note bad"><b>别用"7B 时代"的直觉报容量：</b>单张 A100 跑 27B bf16、900 进 150 出，<b>QPS 只有 1.2</b>——单流 25 tok/s，150 个 token 的输出就是 6 秒。年化约 7 万次/天，中小客服够用；但按"10 QPS"去报，一上线就崩。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="高并发架构">
+  <div class="shead"><span class="badge">06 · 部署与加速</span><h1>高并发部署架构：多副本 + 负载均衡</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <div class="code"><span class="c">// 单机多卡：每卡一个 vLLM 实例，Nginx 前置</span>
+客户端 ── LB(Nginx least_conn) ──┬─ vLLM :8001 (GPU0)
+                                 ├─ vLLM :8002 (GPU1)
+                                 ├─ ... 
+                                 └─ vLLM :8008 (GPU7)</div>
+        <ul class="li compact"><li>每卡 1 实例（TP=1），吞吐近线性扩展</li><li>优点：无跨卡通信、故障隔离、简单</li><li>多机/大规模：K8s + HPA（按 QPS/GPU 利用率伸缩）</li></ul>
+      </div>
+      <div class="card">
+        <h3>高并发优化清单</h3>
+        <ul class="li">
+          <li>① <b>前缀缓存</b>：RAG/Agent 必开</li>
+          <li>② <b>流式输出 SSE</b>：TTFT 体验好</li>
+          <li>③ <b>请求排队 + 背压</b>：网关控并发防雪崩</li>
+          <li>④ <b>量化</b>：KV cache 更多 → 并发容量翻倍</li>
+          <li>⑤ <b>监控</b>：prometheus + grafana（vLLM 自带指标：gpu_cache_usage_perc、TTFT/TPOT 直方图）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="8卡核心决策">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>核心决策：模型在 8 卡上怎么放？<span class="sub">稠密和 MoE 是两套完全不同的答案</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>方案</th><th>吞吐</th><th>延迟</th><th>复杂度</th><th>适用</th></tr>
+      <tr><td><b>多副本（每卡 1 实例 TP=1）</b></td><td>近线性扩展</td><td>低（无跨卡通信）</td><td>低</td><td><b>27B 稠密等单卡可装模型</b></td></tr>
+      <tr><td>TP=8（切 8 卡）</td><td>受通信瓶颈，小模型下反而下降</td><td>每 token 跨卡通信</td><td>高</td><td>单卡装不下的稠密模型（≥70B）</td></tr>
+      <tr><td><b>TP=8 + EP（专家并行）</b></td><td>取决于 all-to-all 通信质量</td><td>高（专家换卡）</td><td>很高</td><td><b>MoE 唯一可行方式</b>（GLM-5.3-Flash 170GB）</td></tr>
+      <tr><td>TP=4 × 2 副本</td><td>折中</td><td>中</td><td>中</td><td>单卡装不下、8 卡又浪费</td></tr>
+    </table>
+    <div class="note warn"><b>稠密不 TP：</b>27B bf16 权重 56GB，单卡 A100-80G 装得下；TP=8 时每个 token 都要跨卡同步，小模型算力远小于通信开销 → <b>收益为负</b>。<br><b>MoE 必须 TP/EP：</b>320B 权重 170GB（4bit）单卡根本放不下，只能切。<b>但切了就有通信成本——这是 MoE 在国产卡上吞吐只有理论 10~15% 的根本原因</b>（见"容量估算"一页）。</div>
+    <div class="note good"><b>一句话决策：</b>能单卡装下 → 多副本；装不下且是稠密 → TP；装不下且是 MoE → TP+EP，并且接受吞吐大幅折损。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="8卡部署拓扑与脚本">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>部署拓扑 + 启动脚本</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <div class="code"><span class="c"># 方案 A：27B 稠密，每张卡一个实例（GPU0，端口 8001~8008）</span>
+CUDA_VISIBLE_DEVICES=0 python -m vllm.entrypoints.openai.api_server \
+  --model /data/models/qwen38-27b-merged \
+  --served-model-name cls-model \
+  --dtype bfloat16 \
+  --gpu-memory-utilization 0.85 \
+  --max-model-len 4096 \
+  --max-num-seqs 64 \
+  --enable-prefix-caching \
+  --kv-cache-dtype fp8 \
+  --port 8001
+
+<span class="c"># 方案 B：MoE，整机一个实例，TP+EP 起来</span>
+python -m vllm.entrypoints.openai.api_server \
+  --model /data/models/glm-5.3-flash \
+  --tensor-parallel-size 8 \
+  --enable-expert-parallel \
+  --max-model-len 32768 \
+  --max-num-seqs 64 \
+  --port 8001</div>
+        <div class="note">方案 A：8 个实例（:8001~:8008）拉起后，Nginx upstream 统一对外 :8000，least_conn + keepalive。<br>方案 B：<b>整机只有 1 个实例</b>——MoE 不能按卡拆副本，这是和稠密最大的运维差异。</div>
+      </div>
+      <div class="card">
+        <h3>部署后必查</h3>
+        <div class="code">nvidia-smi <span class="c"># 每卡显存/利用率/温度</span></div>
+        <table class="tbl" style="margin-top:.5rem">
+          <tr><th>27B bf16 单实例（A100-80G, 0.85）</th><th>约</th></tr>
+          <tr><td>模型权重</td><td class="num">56GB</td></tr>
+          <tr><td>KV cache 预分配</td><td class="num">9GB</td></tr>
+          <tr><td>CUDA 上下文/碎片</td><td class="num">3GB</td></tr>
+          <tr><td>合计（可用 68GB）</td><td class="num">68GB ✅ 刚好</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:.5rem"><b>27B bf16 在 80G 卡上很挤</b>：权重就占 56GB，KV 只剩 9GB（2K 只够 17 路并发）。要并发就得 <b>4bit 权重（17GB，KV 池 48GB）</b>——这是 27B 部署的现实选择，代价是结构化输出可能掉 2~3 点，必须评估。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="KV cache 计算表">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>KV cache 显存计算（并发场景核心）</h1></div>
+  <div class="body">
+    <div class="formula">KV_bytes/token = 2 × n_layers × n_kv_heads × head_dim × dtype_bytes<br><span class="cm">Qwen3.8-27B：</span>64层 × 8(kv_heads) × 128(head_dim) × 2B(bf16) × 2 = <b>256 KB/token</b>（bf16）/ <b>128 KB</b>（fp8）</div>
+    <table class="tbl" style="margin-top:.8rem">
+      <tr><th>平均序列长</th><th>单序列 KV（bf16）</th><th>16 并发</th><th>64 并发</th></tr>
+      <tr><td>1K (1024)</td><td class="num">256 MB</td><td class="num">4.1 GB</td><td class="num">16.4 GB</td></tr>
+      <tr><td>2K (2048)</td><td class="num">512 MB</td><td class="num">8.2 GB</td><td class="num">32.8 GB</td></tr>
+      <tr><td>4K (4096)</td><td class="num">1 GB</td><td class="num">16.4 GB</td><td class="num">65.5 GB</td></tr>
+      <tr><td>8K (8192)</td><td class="num">2 GB</td><td class="num">32.8 GB</td><td class="num">131 GB ❌</td></tr>
+    </table>
+    <div class="grid2" style="margin-top:.6rem">
+      <div class="card"><h3>换模型先换这个数</h3><ul class="li compact"><li>7B 稠密：56 KB/token</li><li><b>27B 稠密：256 KB/token（4.6×）</b></li><li>GLM-5.3-Flash（MLA）：约 11 KB/token <span class="cm">极低</span></li><li>DeepSeek V4.1 Flash：约 0.9 KB/token <span class="cm">稀疏注意力</span></li></ul><p style="font-size:.85rem;color:var(--muted)">MLA / 稀疏注意力把 KV 压到 1/20，<b>这是 MoE 大模型真正的优势——不是算得快，是能扛并发</b>。</p></div>
+      <div class="card"><h3>三条实操结论</h3><ul class="li compact"><li><b>fp8 KV 是性价比最高的一档</b>：显存减半即并发翻倍，精度损失远小于权重量化</li><li>4bit 权重让 KV 池从 12GB 涨到 45GB，<b>这是降精度真正的收益</b></li><li><code>max-num-seqs</code> 要按上表反推，别照抄 256</li></ul></div>
+    </div>
+    <div class="note"><b>运行中查看：</b><code>vllm:gpu_cache_usage_perc</code>（prometheus 指标）；出现排队/拒绝 = KV 池耗尽 → 扩实例、降 max-model-len、或开 fp8 KV。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="压测方法">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>高并发压测方法</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>工具</th><th>特点</th><th>用途</th></tr>
+      <tr><td><b>benchmark_serving.py</b>（vLLM 自带）</td><td>模拟真实请求（ShareGPT 分布），输出 QPS/TTFT/TPOT</td><td><b>首选</b></td></tr>
+      <tr><td>sglang.bench_serving</td><td>SGLang 版，支持固定长度分布</td><td>结构化抽取场景</td></tr>
+      <tr><td>Locust / k6</td><td>灵活、可编程、分布式</td><td>业务级压测</td></tr>
+      <tr><td>wrk / hey</td><td>简单 HTTP 压测</td><td>快速看极限 QPS</td></tr>
+      <tr><td>自建脚本</td><td>精确模拟业务 prompt/长度分布</td><td><b>最贴近生产，校准系数的来源</b></td></tr>
+    </table>
+    <div class="code" style="margin-top:.8rem"><span class="c"># 压测 8 个实例的负载均衡入口</span>
+python benchmarks/benchmark_serving.py \
+  --backend vllm --base-url http://127.0.0.1:8000/v1 \
+  --model cls-model --tokenizer Qwen/Qwen3.8-27B \
+  --dataset-name sharegpt --num-prompts 500 \
+  --request-rate 10 --max-concurrency 64 \
+  --output-json result.json</div>
+    <div class="note good"><b>压测的真正目的不是"看能扛多少"，而是拿到校准系数</b>：实测吞吐 ÷ 理论吞吐。这个比值一次测出来，后面所有模型的容量估算都能用（见第 08 章）。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="压测量级参考">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>压测数据：真实量级与反直觉结论</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div>
+        <table class="tbl">
+          <tr><th>配置（实测）</th><th>输出吞吐</th></tr>
+          <tr><td>27B 稠密 bf16, A100-80G, 2K 上下文</td><td class="num">约 325 tok/s（17 并发）</td></tr>
+          <tr><td>27B 稠密 4bit, A100-80G, 2K</td><td class="num">约 1,880 tok/s</td></tr>
+          <tr><td><b>GLM-5.3-Flash 4bit, 8×910B</b></td><td class="num"><b>单流 50.2 tok/s</b></td></tr>
+          <tr><td>DeepSeek V4 Flash W8A8, 8×910B, 8K, 10 并发</td><td class="num">168 tok/s（10,073 TPM）</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:.6rem">公开实测与社区复现值，<b>务必以本机实测为准</b>（与序列长度/并发/prefix 命中强相关）。</div>
+      </div>
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">三个反直觉结论</h3>
+        <ul class="li compact">
+          <li><b>MoE 吞吐看显存带宽，不看激活参数。</b>GLM-5.3-Flash 激活仅 18B，实测 50.2 tok/s 反而低于同类 67 t/s 中位数——每 token 都要触达 320B 权重，带宽是硬成本。</li>
+          <li><b>8 卡的输出吞吐只有单卡 4bit 的 1.1 倍</b>，而硬件成本是 8 倍。<b>MoE 大模型的价值在能力上限，不在吞吐</b>——要吞吐就用小模型多副本。</li>
+          <li><b>Token 消耗量能差 2 倍以上。</b>Terminal-Bench 上两个模型解决率同为 65.8%，一个耗 8.0B token、一个耗 15.7B，成本差 3.5 倍。思考过多的模型不是答得差，是"想太多"。</li>
+        </ul>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.85rem;margin-top:.5rem">解读方法：QPS × 平均输出长度 = 输出吞吐；吞吐随并发上升后饱和 → 找拐点，<b>读拐点不读峰值</b>。</p>
+  </div>
+</section>
+
+<section class="slide" data-title="容量估算完整算例">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>容量估算完整算例<span class="sub">单卡 A100-80G · Qwen3.8-27B · 900 进 150 出 · 2K 上下文</span></h1></div>
+  <div class="body">
+    <div class="flow">
+      <div class="step"><span class="n">1</span><span class="t">可用显存</span><span class="d">80 × 0.85 = 68GB</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">2</span><span class="t">KV 池</span><span class="d">68 − 56（权重 bf16）− 3（开销）≈ 9GB</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">3</span><span class="t">并发上限</span><span class="d">9GB ÷ (256KB × 2048) ≈ 17 路（8K 上下文只剩 5 路）</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">4</span><span class="t">单流解码速度</span><span class="d">带宽 2039GB/s ÷ 56GB ≈ 25 tok/s（× 校准 0.75）</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">5</span><span class="t">预填充吞吐</span><span class="d">312 TFLOPS × 0.55 ÷ (2×28B) ≈ 2,300 tok/s</span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">6</span><span class="t">QPS（取调和平均）</span><span class="d">解码 325÷150=2.2，预填 2300÷900=2.6 → <b>≈ 1.2 QPS</b></span></div>
+      <div class="arrow">↓</div>
+      <div class="step"><span class="n">7</span><span class="t">P99 延迟</span><span class="d">150 ÷ 25 + 0.4 ≈ <b>8.2 秒</b></span></div>
+    </div>
+    <div class="note bad"><b>这组数会让很多人意外：单张 A100 跑 27B bf16、900 进 150 出，只有 1.2 QPS。</b>换 4bit 权重后 KV 池涨到 45GB、单流涨到 100 tok/s，QPS 才到 2.1——<b>4bit 买的是延迟（P99 从 8.2s 降到 2.4s），不是吞吐</b>，因为瓶颈从显存带宽转到了预填充算力。</div>
+    <div class="note good"><b>方法论：</b>先理论估算（公式）→ 压测实测（benchmark_serving）→ <b>用实测除理论得到校准系数</b> → 反推资源。缺了第三步，估算会错 2~10 倍。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="8卡调优踩坑">
+  <div class="shead"><span class="badge">07 · 8 卡实战</span><h1>调优与踩坑速查</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+      <tr><td>吞吐不随 8 副本线性</td><td>Nginx 瓶颈 / 磁盘 IO / 重复读盘</td><td>优化 LB、模型放 NVMe、预热</td></tr>
+      <tr><td>显存爆/排队</td><td>KV 池不足</td><td>降 max-num-seqs / max-model-len、开 fp8 KV、加副本</td></tr>
+      <tr><td>TTFT 高</td><td>长 prefill 阻塞 / 无 prefix cache</td><td>开 prefix caching + chunked prefill</td></tr>
+      <tr><td>输出慢（TPOT 高）</td><td>并发过载 / 序列过长</td><td>降并发、短生成、投机解码</td></tr>
+      <tr><td>8 卡利用率不均</td><td>LB 策略 / 实例故障</td><td>least_conn、健康检查</td></tr>
+      <tr><td><b>MoE 权重加载报显存不足</b></td><td>按激活参数报了显存，实际要放<b>全量权重</b></td><td>按总参算：320B → 170GB（4bit），不是 18B → 36GB</td></tr>
+      <tr><td><b>MoE 专家并行后吞吐暴跌</b></td><td>all-to-all 通信打满、专家负载不均</td><td>降 EP 度、换 NVLink/高速互联、调 expert placement</td></tr>
+      <tr><td><b>昇腾上能跑但慢一倍</b></td><td>vLLM-Ascend 对 MLA / 稀疏注意力支持不完整</td><td>开 <code>cp-kv-cache-interleave-size</code>、<code>decode-context-parallel-size</code></td></tr>
+      <tr><td>微调 adapter 未生效</td><td>忘了合并权重</td><td>merge_and_unload 后验证输出</td></tr>
+      <tr><td><b>结构化输出偶发非法 JSON</b></td><td>没用约束解码，靠提示词祈祷</td><td>换 SGLang 走 FSM，或 vLLM <code>guided_json</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="slide" data-title="校准系数：容量的唯一旋钮">
+  <div class="shead"><span class="badge">08 · 容量与成本</span><h1>校准系数：把理论值变成可信值</h1></div>
+  <div class="body">
+    <div class="note warn"><b>问题：</b>纯按公式算，8 卡跑 320B MoE 的单位成本只有 ¥0.4/百万 token；而真实实测是 ¥47.4——<b>差 100 倍</b>。差的就是"效率折扣"。</div>
+    <div class="formula">实际吞吐 = 理论吞吐 × 校准系数<br><span class="cm">解码理论值 = 显存带宽 ÷ 权重（每步必须读一遍权重）</span><br><span class="cm">预填充理论值 = 算力 ÷ (2 × 激活参数)</span><br><span class="cm">QPS = 1 ÷ (1/解码QPS + 1/预填充QPS)　← 调和平均，两者共享同一张卡</span></div>
+    <table class="tbl" style="margin-top:.8rem">
+      <tr><th>场景</th><th>系数取值</th><th>依据</th></tr>
+      <tr><td>稠密模型 + NVIDIA</td><td class="num"><b>0.70 ~ 0.80</b></td><td>批处理时各请求共享一次权重读取，理论值基本可达</td></tr>
+      <tr><td>MoE + NVIDIA</td><td class="num">0.25 ~ 0.35</td><td>专家路由 + all-to-all 通信</td></tr>
+      <tr><td><b>MoE + 昇腾（专家并行）</b></td><td class="num"><b>0.10 ~ 0.15</b></td><td>第三轮实测反推：8×910B 跑 DeepSeek V4 Flash，168 tok/s</td></tr>
+      <tr><td>稠密 + 昇腾</td><td class="num">0.35 ~ 0.50</td><td>CANN 算子覆盖度低于 CUDA</td></tr>
+    </table>
+    <div class="note good"><b>验证方式（这一步最关键）：</b>用两个独立来源的数对撞。输入实测点（8×910B、DeepSeek V4 Flash W8A8、8K、10 并发、168 tok/s）→ 工具在系数 0.10 下输出 <b>168 tok/s、¥47.4/百万 token</b>，与实测<b>完全一致</b>。公式结构由此确认正确，缺的只是折扣。</div>
+    <div class="note bad"><b>不要承诺"这个工具算出来的容量"。</b>它的定位是<b>量级判断 + 找瓶颈</b>。绝对吞吐必须用部署后的压测值反填系数——这是能给面试官/领导的一个诚实且专业的回答。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="三档硬件对照">
+  <div class="shead"><span class="badge">08 · 容量与成本</span><h1>三档配置的容量与成本对照<span class="sub">同一个工具、同一套公式，只改系数</span></h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>配置</th><th>模型 / 精度</th><th>权重</th><th>并发</th><th>输出吞吐</th><th>QPS</th></tr>
+      <tr><td>1×A100 80G</td><td>27B bf16</td><td class="num">56GB</td><td class="num">17</td><td class="num">325 tok/s</td><td class="num"><b>1.2</b></td></tr>
+      <tr><td>1×A100 80G</td><td>27B 4bit</td><td class="num">14GB</td><td class="num">64（上限）</td><td class="num">1,880 tok/s</td><td class="num"><b>2.1</b></td></tr>
+      <tr><td>8×910B 512GB</td><td>GLM-5.3-Flash 4bit</td><td class="num">160GB</td><td class="num">64（上限）</td><td class="num">约 840 tok/s</td><td class="num"><b>3.9</b></td></tr>
+    </table>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>两个必须记住的对比</h3><ul class="li compact"><li><b>8 卡的吞吐只有单卡 4bit 的 0.45 倍</b>，硬件成本是 8 倍——MoE 买的是能力，不是吞吐</li><li><b>括号里的"上限"是配置卡住的，不是硬件卡住的</b>：<code>max-num-seqs</code> 设 64，显存其实够 90+</li></ul></div>
+      <div class="card"><h3>怎么选</h3><ul class="li compact"><li>要吞吐 → 27B 4bit 多副本，别买 8 卡</li><li>要能力上限 → 8 卡 MoE，接受 QPS 只有个位数</li><li>要低延迟 → 小模型 + 短输出，MoE 在国产卡上 P99 可到 20s+</li></ul></div>
+    </div>
+    <div class="note warn"><b>MoE 在国产卡上适合离线批处理与文档解析，不适合要 3 秒内出声的电话客服。</b>这条比任何榜单分数都更能决定架构。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="私有化成本真相">
+  <div class="shead"><span class="badge">08 · 容量与成本</span><h1>私有化到底贵多少：一张必须算的账</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>项</th><th>数值</th><th>说明</th></tr>
+      <tr><td>昇腾 910B 八卡月租</td><td class="num">¥20,616</td><td>或按折旧+电费+运维折算</td></tr>
+      <tr><td>实测吞吐（DeepSeek V4 Flash W8A8, 8K）</td><td class="num">168 tok/s</td><td>10 并发下的甜点值</td></tr>
+      <tr><td><b>自建单价</b></td><td class="num"><b>¥47.4 / 百万 token</b></td><td>月租 ÷ 月产出 token</td></tr>
+      <tr><td><b>同模型 API 混合价</b></td><td class="num"><b>¥1.9 / 百万 token</b></td><td>¥1 入 / ¥4 出，按 7:3 配比</td></tr>
+      <tr><td><b>倍差</b></td><td class="num" style="color:var(--bad)"><b>25 倍</b></td><td>自建是 API 的 25 倍</td></tr>
+    </table>
+    <div class="note bad"><b>这不是某个模型的问题</b>：所有开源模型的自建单价都在 ¥40–60/百万 token，API 普遍在 ¥2–8/百万。<b>只有月消耗超过 10 亿 token、把固定成本摊薄，才可能追平。</b></div>
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="card"><h3>所以私有化的理由只有三个</h3><ul class="li compact"><li><b>数据不出域</b>（合规硬要求）</li><li><b>监管/等保</b>要求本地留痕</li><li><b>深度定制</b>（改结构、嵌入业务流程）</li></ul><p style="font-size:.85rem;color:var(--muted)">如果理由是"省钱"，这个账算不过来。</p></div>
+      <div class="card"><h3>反过来：三层路由能省 89%</h3><ul class="li compact"><li>L0 规则命中 70%，成本 0</li><li>L1 微调 27B 处理 20%</li><li>L2 大模型兜底 10%</li></ul><p style="font-size:.85rem;color:var(--muted)">100 万次/月、800 入 120 出：全走 Fable 5.2 是 $11,200/月；三层路由约 <b>$293/月</b>。</p></div>
+    </div>
+    <div class="note good"><b>汇报口径建议：</b>别把私有化包装成"降本"，包装成"合规 + 可控 + 可定制"，并同时给出 API 兜底方案的成本对比——这比硬说"自建更便宜"更能过评审。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="QLoRA 深入">
+  <div class="shead"><span class="badge">09 · 补充专题</span><h1>QLoRA 深入：四件套原理</h1></div>
+  <div class="body">
+    <div class="grid4">
+      <div class="card"><h3>① 4bit NF4</h3><p>NormalFloat4 量化基座：27B 权重 56GB → <b>13.5GB</b></p></div>
+      <div class="card"><h3>② 双重量化</h3><p>量化常数再量化一次，再省 ~0.4bit/参数</p></div>
+      <div class="card"><h3>③ 分页优化器</h3><p>优化器状态用统一内存分页，显存不够溢出到 CPU 防 OOM</p></div>
+      <div class="card"><h3>④ LoRA adapter</h3><p>在 4bit 基座上插 LoRA，训练时反量化计算</p></div>
+    </div>
+    <div class="grid2" style="margin-top:1rem">
+      <div class="card"><h3>显存对照（27B 训练）</h3>
+        <table class="tbl">
+          <tr><th>方案</th><th>基座权重</th><th>总训练显存</th></tr>
+          <tr><td>LoRA bf16</td><td class="num">56GB</td><td class="num">≈ 67GB（多卡）</td></tr>
+          <tr><td>QLoRA 4bit</td><td class="num">13.5GB</td><td class="num"><b>≈ 26GB（单卡 48G）</b></td></tr>
+        </table>
+        <div class="code" style="margin-top:.5rem">quantization_bit: 4
+quantization_type: nf4
+double_quantization: true
+optim: paged_adamw_8bit</div>
+      </div>
+      <div class="card"><h3>注意事项</h3><ul class="li">
+        <li>合并权重时<b>反量化回 bf16/fp16</b>，再决定部署精度</li>
+        <li>效果比 LoRA(bf16) 略低，差距通常 &lt;2%，显存紧张可接受</li>
+        <li>QLoRA 收敛略慢，lr 可稍高（2e-4~4e-4）</li>
+        <li><b>MoE 上 QLoRA 要小心</b>：路由层通常保留 bf16，实际显存会高于线性估算</li>
+      </ul></div>
+    </div>
+    <div class="note warn"><b>26GB 这个数比"27B × 1GB/B"略低，但不要按它买卡：</b>实际拆解是 权重 13.5 + 激活 8 + LoRA 0.7 + 开销 3.5 = 26GB，<b>48G 卡有余量、32G 卡刚好卡死</b>。买 32G 卡（如 V100 32G）会因碎片和不同 seq 长度而 OOM。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="量化部署对比">
+  <div class="shead"><span class="badge">09 · 补充专题</span><h1>推理量化部署对比</h1></div>
+  <div class="body">
+    <table class="tbl">
+      <tr><th>方案</th><th>27B 权重显存</th><th>精度损失</th><th>速度</th><th>适用</th></tr>
+      <tr><td>bf16/fp16（原）</td><td class="num">~56GB</td><td>无</td><td>基准</td><td>显存充足（80G 单卡）</td></tr>
+      <tr><td>FP8</td><td class="num">~28GB</td><td>极小</td><td>快（H 卡原生）</td><td>H100/H200</td></tr>
+      <tr><td><b>AWQ</b></td><td class="num">~17GB</td><td>小（校准集优化）</td><td>快</td><td><b>vLLM 推荐（INT4）</b></td></tr>
+      <tr><td>GPTQ</td><td class="num">~17GB</td><td>小</td><td>快</td><td>vLLM/TRT-LLM</td></tr>
+      <tr><td>GGUF（llama.cpp）</td><td class="num">17~20GB</td><td>中</td><td>中</td><td>CPU/边缘/本地</td></tr>
+      <tr><td><b>KV cache fp8</b> <span class="tag">最划算</span></td><td>权重不变</td><td>极小</td><td>快</td><td><b>所有场景都该开</b>：并发直接翻倍</td></tr>
+    </table>
+    <div class="note warn"><b>两个判断容易错的地方：</b><br>① <b>量化后不能只看 loss/困惑度</b>，必须重跑业务测试集——结构化抽取通常掉 2~3 点，能不能接受要业务定。<br>② <b>KV量化比权重量化更划算</b>：KV fp8 让并发翻倍且精度几乎无损；权重 4bit 只省显存，还会掉点。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="RAG/Agent 微调专项">
+  <div class="shead"><span class="badge">09 · 补充专题</span><h1>RAG / Agent 微调专项</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card">
+        <h3>RAG 微调</h3>
+        <ul class="li compact">
+          <li>数据：检索片段(相关+无关混合) + 问题 + 引用答案</li>
+          <li>负样本：无关片段配"无法回答"（教拒绝）</li>
+          <li>多轮：追问时引用上一轮上下文</li>
+          <li>目标行为：只依据片段作答、引用格式 [n] 稳定、诚实说"未找到"</li>
+          <li>评估：RAGAS 四指标 + 人工抽检，微调前后对比</li>
+          <li><b>别忘了检索侧</b>：Embedding(bge-m3) + Reranker 同样影响效果</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Agent 微调</h3>
+        <ul class="li compact">
+          <li>数据：system(工具清单) + user + tool_calls + tool(结果) 多轮轨迹（ShareGPT）</li>
+          <li>只对 assistant 输出算 loss</li>
+          <li>来源：人工录制 / 生产日志回放 / LLM 合成后校验</li>
+          <li>重点：工具选择正确、参数 schema 合法、多轮状态保持、拒绝幻觉调用</li>
+          <li>评估：工具选择正确率、schema 遵循率、端到端任务完成率（多轮！）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="成本估算">
+  <div class="shead"><span class="badge">09 · 补充专题</span><h1>端到端成本估算</h1></div>
+  <div class="body">
+    <div class="grid3">
+      <div class="card"><h3>训练成本算例（27B QLoRA）</h3><div class="formula">10k条 × 800token × 3ep<br>= 24M token<br>A100 QLoRA(≈450 tok/s) ≈ 15h<br>云价 A100 ≈ ¥8~15/h<br>单轮 ¥120~225；调参 ×5~10 → <b>¥600~2,250</b></div></div>
+      <div class="card"><h3>部署成本算例</h3><ul class="li compact"><li>1×A100-80G ≈ ¥8~15/时（租）</li><li>27B 4bit 单卡 ≈ 2.1 QPS（900 进 150 出）</li><li>8×910B 跑 MoE ≈ <b>¥47.4/百万 token</b></li><li>优化：KV fp8 + 缩 max-len + 按 SLA 缩副本</li></ul></div>
+      <div class="card"><h3>人力占比（常被低估）</h3>
+        <table class="tbl">
+          <tr><th>阶段</th><th>占比</th></tr>
+          <tr><td>数据工程</td><td class="num">~50%</td></tr>
+          <tr><td>训练调参</td><td class="num">~15%</td></tr>
+          <tr><td>评估</td><td class="num">~15%</td></tr>
+          <tr><td>部署上线</td><td class="num">~20%</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="note"><b>4 周时间线：</b>W1 需求+基线评测+数据采集清洗 → W2 数据整理+试训 → W3 正式训练+评估迭代 → W4 合并量化+部署压测+上线。</div>
+    <div class="note warn"><b>训练成本在总账里几乎可以忽略。</b>单轮 ¥120~225，比一个人一天的工资还低。真正贵的是<b>数据标注（50% 人力）</b>和<b>推理的持续支出</b>——把预算花在数据上，不是花在算力上。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="常见坑 FAQ">
+  <div class="shead"><span class="badge">09 · 补充专题</span><h1>常见坑与 FAQ（节选）</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>Q：微调后变笨/胡言乱语？</h3><p>过拟合（epochs 多）、数据质量差、chat template 不一致 → 回看监控章。</p></div>
+      <div class="card"><h3>Q：训练 loss 低但业务效果差？</h3><p>测试集与训练集重叠（没去重）、测试分布不真实、指标选错 → 重建业务测试集。</p></div>
+      <div class="card"><h3>Q：部署输出与微调时不一致？</h3><p>部署 template 与训练不一致、adapter 没合并、量化损失 → 统一模板 + 合并 + 量化后重评。</p></div>
+      <div class="card"><h3>Q：并发一高就 OOM/排队？</h3><p>KV cache 不足 → 降 max-num-seqs/max-model-len、量化、加副本。</p></div>
+      <div class="card"><h3>Q：要不要上 MoE？</h3><p>先算显存：<b>MoE 权重按总参算，不是激活参</b>。320B-A18B 是 170GB 而不是 36GB——这是最常被报错的预算。能装下再谈吞吐。</p></div>
+      <div class="card"><h3>Q：微调还是 RAG？</h3><p>知识/时效 → RAG；行为/格式/风格 → 微调；两者互补，混合最常见。<b>但意图分类与槽位抽取必须微调</b>，换模型没用。</p></div>
+      <div class="card"><h3>Q：数据太少（几百条）？</h3><p>能。LoRA 小数据即可改行为/语气；但知识注入有限，别期待加新知识。</p></div>
+      <div class="card"><h3>Q：27B 效果不够？</h3><p>阶梯：优化数据/提示词 → 微调 Qwen3.8-Flash 125B-A6B → 8 卡 GLM-5.3-Flash → 闭源 API 兜底。<b>别直接跳到"更大的开源模型"</b>，后两档都进不了单机。</p></div>
+      <div class="card"><h3>Q：为什么不用最强的开源模型自建？</h3><p>Kimi K3.1 Pro 1.56TB、Qwen3.8-2.4T 1.32TB——<b>单机放不下</b>。而且开源全量版仍追不上闭源中端（AA 62 vs Opus 69.5%），汇报时别说"达到闭源水平"。</p></div>
+      <div class="card"><h3>Q：昇腾能微调吗？</h3><p><b>能推理，不能方便微调。</b>vLLM-Ascend 已支持 GLM-5 全系；但 ms-swift / LLaMA-Factory 官方路径都要求 NVIDIA。现实做法：昇腾推理 + 按小时租 N 卡微调。</p></div>
+      <div class="card"><h3>Q：结构化输出偶发非法 JSON？</h3><p>不要靠提示词。用 <b>FSM 约束解码</b>（SGLang 原生 / vLLM guided_json），schema 违规率能压到接近零。</p></div>
+      <div class="card"><h3>Q：评估分数涨了但线上没感觉？</h3><p>测试集与训练集重叠、指标选错（用了 loss 或准确率而业务是句准）、<b>没做切片分析</b>——先看最差的三类 intent，再看平均数。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="参考链接">
+  <div class="shead"><span class="badge">09 · 收尾</span><h1>参考链接（按主题）</h1></div>
+  <div class="body">
+    <div class="grid2" style="font-size:.88rem">
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">选型</h3>
+        <ul class="li compact">
+          <li><a href="https://adg.csdn.net/69706d17437a6b40336a334c.html" style="color:var(--accent2)">中国大模型技术选型手册 2025</a></li>
+          <li><a href="https://radarai.top/en/china-ai-open-source-models" style="color:var(--accent2)">China Open Source AI Models (Apache/MIT)</a></li>
+          <li><a href="https://canitrun.net/blog/qwen-2.5-complete-model-guide" style="color:var(--accent2)">Qwen 2.5 VRAM 需求指南</a></li>
+        </ul>
+        <h3 style="color:var(--accent2);margin:.8rem 0 .4rem">数据 &amp; 训练</h3>
+        <ul class="li compact">
+          <li><a href="https://developer.aliyun.com/article/1708275" style="color:var(--accent2)">AI 大模型微调指南（数据与科学调优）</a></li>
+          <li><a href="https://developer.aliyun.com/article/1711176" style="color:var(--accent2)">从数据清洗到参数调优实战</a></li>
+          <li><a href="https://github.com/harrisliangsu/llm-finetune-study" style="color:var(--accent2)">llm-finetune-study（SFT/LoRA/QLoRA 教程）</a></li>
+          <li><a href="https://blog.csdn.net/l35633/article/details/161148243" style="color:var(--accent2)">QLoRA 实战与显存优化</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:var(--accent2);margin-bottom:.4rem">部署 &amp; 压测</h3>
+        <ul class="li compact">
+          <li><a href="https://cloud.baidu.com/article/5280162" style="color:var(--accent2)">vLLM 部署大模型全攻略</a></li>
+          <li><a href="https://xie.infoq.cn/article/786e7b31dc1e27ff5a9d89817" style="color:var(--accent2)">企业本地部署：吞吐与首 token 优化</a></li>
+          <li><a href="https://github.com/vllm-project/vllm/issues/22291" style="color:var(--accent2)">如何计算 --gpu-memory-utilization</a></li>
+          <li><a href="https://blog.csdn.net/weixin_34779181/article/details/157594781" style="color:var(--accent2)">ms-swift + vLLM 高并发实测报告</a></li>
+          <li><a href="https://blog.csdn.net/weixin_42583683/article/details/157047688" style="color:var(--accent2)">通义千问 2.5-7B 生产压测指南</a></li>
+          <li><a href="https://discuss.vllm.ai/t/qps-doesnt-scale-with-multi-card-gpu/2603" style="color:var(--accent2)">多卡 QPS 不扩展讨论</a></li>
+        </ul>
+        <h3 style="color:var(--accent2);margin:.8rem 0 .4rem">评估</h3>
+        <ul class="li compact">
+          <li><a href="https://github.com/explodinggradients/ragas" style="color:var(--accent2)">RAGAS：RAG 评估框架</a></li>
+          <li><a href="https://artificialanalysis.ai/leaderboards/models" style="color:var(--accent2)">Artificial Analysis：第三方统一跑分 + 每任务成本</a></li>
+          <li><a href="https://lmarena.ai/leaderboard" style="color:var(--accent2)">LMArena：真人盲测偏好 + Agent 榜成本</a></li>
+          <li><a href="https://alphaxiv.org/abs/2605.06832v1" style="color:var(--accent2)">IntentGrasp：意图理解基准（17/20 模型低于随机）</a></li>
+        </ul>
+        <h3 style="color:var(--accent2);margin:.8rem 0 .4rem">框架与部署</h3>
+        <ul class="li compact">
+          <li><a href="https://github.com/sgl-project/sglang" style="color:var(--accent2)">SGLang：原生 FSM 约束解码</a></li>
+          <li><a href="https://github.com/vllm-project/vllm-ascend" style="color:var(--accent2)">vLLM-Ascend：昇腾推理适配</a></li>
+          <li><a href="https://github.com/hiyouga/LLaMA-Factory" style="color:var(--accent2)">LLaMA-Factory / ms-swift / Unsloth</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note" style="margin-top:.8rem">本课件配套同目录 5 份调研文档：《大模型选型总表》《Agent与结构化抽取》《私有化三表》《私有化部署与微调手册》《私有化微调项目复盘》，以及可运行的 <b>容量估算器.html</b>（改参数实时出并发/QPS/P99/单位成本）。</div>
+  </div>
+</section>
+
+<section class="slide" data-title="互动思考题">
+  <div class="shead"><span class="badge">09 · 收尾</span><h1>互动 / 思考题</h1></div>
+  <div class="body">
+    <div class="grid2">
+      <div class="card"><h3>① 选型题</h3><p>给定"金融客服 意图分类 + 槽位抽取 + 私有化不出域 + 一台 8×64 机器"，给出选型与理由（模型、许可、训练方式、部署精度、KV 策略）。</p></div>
+      <div class="card"><h3>② 估算题</h3><p>数据 5 万条、seq 平均 1200、等效 batch=64：算每 epoch 步数、3 epochs 总步数、A100 上 27B QLoRA 预计时长。</p></div>
+      <div class="card"><h3>③ 公式题</h3><p>用 KV 公式算 GLM-5.3-Flash（45 层、MLA、约 11KB/token）在 32K 上下文、64 并发下的 KV 显存，并与 27B 稠密（256KB/token）对比。</p></div>
+      <div class="card"><h3>④ 容量题</h3><p>SLA：P95 首字&lt;1.5s、5 QPS、平均输出 150 token——单张 A100 跑 27B bf16 够不够？给出计算过程，并说明为什么"加卡不一定解决"。</p></div>
+    </div>
+    <div class="note good" style="margin-top:1.2rem"><b>回顾主线：</b>选型（需求×合规×算力×生态）→ 数据（质量&gt;数量）→ 训练（QLoRA 默认，monitor 看路由与 F1）→ 评估（三层 + 切片）→ 部署（MoE 要 TP/EP，KV 量化优先）→ 压测（拿校准系数）→ 成本（自建贵 25 倍，私有化只为止合规与定制）。<br><br><b>谢谢聆听 · 欢迎讨论</b></div>
+  </div>
+</section>
+
+</div>
+<div id="ui">
+  <div id="hint"><span>滚动浏览 · ☰ 目录跳转 · Esc 关闭</span></div>
+  <div class="right">
+    <button id="toc-btn" type="button" title="打开总览目录，点击条目跳转">☰ 目录</button>
+    <div id="counter">1 / 53</div>
+  </div>
+</div>
+<div id="overview" class="hidden"></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0,ovOpen=false;
+// 定位到第 i 个章节（滚动而非翻页）
+function goTo(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides[cur].scrollIntoView({behavior:'smooth',block:'start'});
+  updateCounter();
+}
+function updateCounter(){
+  document.getElementById('counter').textContent=(cur+1)+' / '+slides.length;
+}
+// 滚动进度条 + 当前章节跟踪
+function onScroll(){
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  const ratio=max>0?window.scrollY/max:0;
+  document.getElementById('progress').style.width=(ratio*100)+'%';
+  const mid=window.scrollY+window.innerHeight*0.4;
+  let n=0;
+  slides.forEach((s,i)=>{if(s.offsetTop<=mid)n=i;});
+  if(n!==cur){cur=n;updateCounter();}
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+// 总览目录（弹层）
+function toggleOverview(force){
+  const ov=document.getElementById('overview');
+  ovOpen=(force===undefined)?!ovOpen:force;
+  if(ovOpen){
+    const grid=document.createElement('div');grid.className='ov-grid';
+    slides.forEach((s,n)=>{
+      const d=document.createElement('div');
+      d.className='ov-item'+(n===cur?' active':'');
+      d.textContent=(n+1)+'. '+(s.dataset.title||'');
+      d.setAttribute('data-idx',n);
+      grid.appendChild(d);
+    });
+    ov.innerHTML='<h2>总览 · 点击条目跳转（Esc 关闭）</h2>';
+    ov.appendChild(grid);
+    ov.classList.remove('hidden');
+  }else{ov.classList.add('hidden');}
+}
+// 事件委托：点击目录项跳转（不依赖 innerHTML 中保留的绑定）
+document.getElementById('overview').addEventListener('click',e=>{
+  const item=e.target.closest('.ov-item');
+  if(item){
+    const idx=parseInt(item.getAttribute('data-idx'),10);
+    toggleOverview(false);
+    setTimeout(()=>goTo(idx),30);
+  }else if(e.target.id==='overview'){
+    toggleOverview(false); // 点击空白处关闭
+  }
+});
+document.getElementById('toc-btn').addEventListener('click',()=>toggleOverview(true));
+document.addEventListener('keydown',e=>{
+  if(ovOpen&&e.key==='Escape'){toggleOverview(false);}
+});
+// 进入页面时按 hash 定位
+(function(){
+  const n=parseInt(location.hash.slice(1),10);
+  if(!isNaN(n)&&n>=1&&n<=slides.length){
+    cur=n-1;
+    requestAnimationFrame(()=>slides[cur].scrollIntoView({block:'start'}));
+  }
+  updateCounter();
+  onScroll();
+})();
+</script>
+</body>
+</html>
