@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>私有化推理容量估算器</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f8fa;
+    --card: #ffffff;
+    --border: #e3e6eb;
+    --text: #16181d;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --warn: #b45309;
+    --warnbg: #fef3c7;
+    --ok: #15803d;
+    --bar-w: #2563eb;
+    --bar-kv: #0d9488;
+    --bar-ov: #d97706;
+    --bar-free: #e5e7eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --panel: #15181e;
+      --card: #1a1e25;
+      --border: #2a3038;
+      --text: #e8eaed;
+      --muted: #9aa3ad;
+      --accent: #60a5fa;
+      --warn: #fbbf24;
+      --warnbg: #3a2c0a;
+      --ok: #4ade80;
+      --bar-w: #3b82f6;
+      --bar-kv: #14b8a6;
+      --bar-ov: #f59e0b;
+      --bar-free: #2a3038;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px; line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 12px; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  select, input[type=number] {
+    width: 100%; padding: 7px 9px; font-size: 13px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; align-items: baseline; justify-content: space-between; }
+  .val { font-variant-numeric: tabular-nums; color: var(--text); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 700px) { .cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .card .k { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .card .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .card .u { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .box h2 { font-size: 12px; font-weight: 600; margin: 0 0 12px; color: var(--muted); }
+  .mbar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: var(--bar-free); }
+  .mbar div { height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .warn { padding: 10px 12px; border-radius: 8px; font-size: 12px; background: var(--warnbg); color: var(--warn); margin-bottom: 12px; display: none; }
+  .note { font-size: 11px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
+  .hint { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+  svg { display: block; width: 100%; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 12px; }
+  .kv .m { color: var(--muted); }
+  .kv .n { font-variant-numeric: tabular-nums; text-align: right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>私有化推理容量估算器</h1>
+  <p class="sub">按显存带宽与算力反推并发、吞吐、QPS 与单位成本。所有数字随参数实时重算。</p>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="field">
+        <label>模型</label>
+        <select id="model"></select>
+      </div>
+      <div class="field">
+        <label>显卡</label>
+        <select id="gpu"></select>
+      </div>
+      <div class="field">
+        <label>卡数</label>
+        <input type="number" id="count" value="1" min="1" max="32" step="1">
+      </div>
+      <div class="field">
+        <label>权重精度</label>
+        <select id="prec">
+          <option value="2">bf16 / FP16</option>
+          <option value="1">FP8 / INT8</option>
+          <option value="0.5">4bit (AWQ/GPTQ)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="row"><span>显存占用上限</span><span class="val" id="memFracV">85%</span></label>
+        <input type="range" id="memFrac" min="60" max="95" value="85" step="1">
+      </div>
+      <div class="field">
+        <label class="row"><span>上下文长度</span><span class="val" id="ctxV">2048</span></label>
+        <input type="range" id="ctx" min="0" max="7" value="0" step="1">
+      </div>
+      <div class="field">
+        <label class="row"><span>平均输入 token</span><span class="val" id="inV">900</span></label>
+        <input type="range" id="inTok" min="100" max="8000" value="900" step="100">
+      </div>
+      <div class="field">
+        <label class="row"><span>平均输出 token</span><span class="val" id="outV">150</span></label>
+        <input type="range" id="outTok" min="20" max="1000" value="150" step="10">
+      </div>
+      <div class="field">
+        <label class="row"><span>前缀缓存命中率</span><span class="val" id="cacheV">0%</span></label>
+        <input type="range" id="cache" min="0" max="95" value="0" step="5">
+      </div>
+      <div class="field">
+        <label class="row"><span>最大并发上限</span><span class="val" id="maxReqV">64</span></label>
+        <input type="range" id="maxReq" min="4" max="512" value="64" step="4">
+      </div>
+      <div class="field">
+        <label class="row"><span>实测校准系数</span><span class="val" id="calV">75%</span></label>
+        <input type="range" id="cal" min="15" max="100" value="75" step="5">
+        <div class="hint" id="calHint"></div>
+      </div>
+      <div class="field">
+        <label>硬件成本（元/小时·整机）</label>
+        <input type="number" id="hourly" value="25" min="1" step="1">
+      </div>
+    </section>
+
+    <section>
+      <div class="warn" id="warn"></div>
+
+      <div class="cards">
+        <div class="card"><div class="k">最大并发</div><div class="v" id="cConc">—<span class="u">路</span></div></div>
+        <div class="card"><div class="k">输出吞吐</div><div class="v" id="cTput">—<span class="u">tok/s</span></div></div>
+        <div class="card"><div class="k">QPS</div><div class="v" id="cQps">—<span class="u">req/s</span></div></div>
+        <div class="card"><div class="k">P99 延迟</div><div class="v" id="cP99">—<span class="u">s</span></div></div>
+      </div>
+
+      <div class="box">
+        <h2>显存去向</h2>
+        <div class="mbar" id="mbar">
+          <div id="bW" style="background:var(--bar-w)"></div>
+          <div id="bKV" style="background:var(--bar-kv)"></div>
+          <div id="bOv" style="background:var(--bar-ov)"></div>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--bar-w)"></i>权重 <b id="lgW">—</b></span>
+          <span><i class="dot" style="background:var(--bar-kv)"></i>KV 池 <b id="lgKV">—</b></span>
+          <span><i class="dot" style="background:var(--bar-ov)"></i>激活与开销 <b id="lgOv">—</b></span>
+          <span><i class="dot" style="background:var(--bar-free)"></i>余量 <b id="lgFree">—</b></span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>吞吐随并发的变化（找拐点，不是越大越好）</h2>
+        <svg id="chart" viewBox="0 0 560 190" preserveAspectRatio="none" aria-label="吞吐随并发变化曲线"></svg>
+        <div class="note" id="chartNote"></div>
+      </div>
+
+      <div class="box">
+        <h2>拆解</h2>
+        <div class="kv">
+          <div class="m">权重体积</div><div class="n" id="oW">—</div>
+          <div class="m">每 token KV</div><div class="n" id="oKV">—</div>
+          <div class="m">单序列 KV（当前上下文）</div><div class="n" id="oSeq">—</div>
+          <div class="m">KV 池可用</div><div class="n" id="oPool">—</div>
+          <div class="m">单流解码速度</div><div class="n" id="oStream">—</div>
+          <div class="m">预填充吞吐</div><div class="n" id="oPrefill">—</div>
+          <div class="m">有效预填充 token（含缓存）</div><div class="n" id="oEffIn">—</div>
+          <div class="m">瓶颈</div><div class="n" id="oBottle">—</div>
+          <div class="m">每百万 token 成本（入+出合计）</div><div class="n" id="oCost">—</div>
+          <div class="m">日请求上限（按当前负载）</div><div class="n" id="oDay">—</div>
+        </div>
+      </div>
+
+      <p class="note">
+        估算口径：解码按显存带宽受限建模（每步需读全部权重，多卡按 0.78 的并行效率折算带宽），预填充按算力受限建模（MFU 取 45% / 55%）。
+        QPS 取预填充与解码的调和平均——两者都要花掉同一张卡的时间。
+        <br><br>
+        校准系数是这套模型里最重要的一个旋钮。理论值只反映"硬件极限"，真实系统还有调度开销、EP 通信、显存碎片、长短请求混杂。
+        切换模型时会自动带上该架构的默认值：<b>稠密模型 75%（实测通常 60–80%）</b>，<b>MoE 模型 30–40%（专家并行下更低）</b>。
+        建议做法：上线后压测一次，把实测吞吐除以理论吞吐，得到的比值填回来，之后所有场景的估算就都准了。
+      </p>
+    </section>
+  </div>
+</div>
+
+<script>
+const GPUS = {
+  "A100 80G":        { vram: 80,  bw: 2039, tflops: 312  },
+  "H100 SXM 80G":    { vram: 80,  bw: 3350, tflops: 989  },
+  "H200 141G":       { vram: 141, bw: 4800, tflops: 989  },
+  "L40S 48G":        { vram: 48,  bw: 864,  tflops: 362  },
+  "RTX 4090 24G":    { vram: 24,  bw: 1008, tflops: 165  },
+  "昇腾 910B 64G":   { vram: 64,  bw: 1600, tflops: 320  },
+  "B300 288G":       { vram: 288, bw: 8000, tflops: 2250 }
+};
+const MODELS = {
+  "Qwen3.8-27B 稠密":              { total: 28,   active: 28,  kvKB: 256,  cal: 75 },
+  "Qwen3.8-Flash 125B-A6B":        { total: 125,  active: 6,   kvKB: 96,   cal: 40 },
+  "GLM-5.3-Flash 320B-A18B":       { total: 320,  active: 18,  kvKB: 11,   cal: 30 },
+  "GLM-5.3 全量 743B-A39B":        { total: 743,  active: 39,  kvKB: 11,   cal: 30 },
+  "DeepSeek V4.1 Flash 763B-A8B":  { total: 763,  active: 16,  kvKB: 0.87, cal: 30 },
+  "DeepSeek V4 Flash 284B-A13B":   { total: 284,  active: 13,  kvKB: 2,    cal: 32 },
+  "Kimi K3.1 Pro 2.8T-A104B":      { total: 2800, active: 104, kvKB: 24,   cal: 30 }
+};
+const CTX = [2048, 4096, 8192, 16384, 32768, 65536, 131072, 1048576];
+
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => {
+  if (!isFinite(n)) return "—";
+  if (n >= 10000) return Math.round(n).toLocaleString();
+  if (n >= 100) return Math.round(n).toString();
+  return n.toFixed(d);
+};
+const gb = n => n >= 1024 ? (n / 1024).toFixed(2) + " TB" : n.toFixed(1) + " GB";
+
+function initSelects() {
+  const m = $("model"), g = $("gpu");
+  Object.keys(MODELS).forEach(k => m.add(new Option(k, k)));
+  Object.keys(GPUS).forEach(k => g.add(new Option(k, k)));
+  m.value = "Qwen3.8-27B 稠密";
+  g.value = "A100 80G";
+}
+
+// 换模型/显卡时把校准系数切到该组合的默认值：稠密 0.75，MoE 在 N 卡 0.30，MoE 在昇腾（专家并行）0.15
+function syncCal() {
+  const m = MODELS[$("model").value];
+  const isMoE = m.cal < 70;
+  const isAscend = $("gpu").value.indexOf("昇腾") === 0;
+  const def = isMoE ? (isAscend ? 15 : m.cal) : m.cal;
+  $("cal").value = def;
+  $("calHint").textContent = !isMoE
+    ? "稠密模型：批处理时各请求共享一次权重读取，理论值基本可达。"
+    : isAscend
+      ? "MoE + 昇腾专家并行：实测仅理论值的 10–15%（第三轮 ¥47/百万 token 的实测点反推约 0.10）。"
+      : "MoE 模型：不同请求路由到不同专家，仍需近乎读全量权重，另有专家并行通信开销。";
+}
+
+function calc() {
+  const model = MODELS[$("model").value];
+  const gpu = GPUS[$("gpu").value];
+  const n = Math.max(1, +$("count").value || 1);
+  const bpw = +$("prec").value;
+  const memFrac = +$("memFrac").value / 100;
+  const ctx = CTX[+$("ctx").value];
+  const inTok = +$("inTok").value;
+  const outTok = +$("outTok").value;
+  const cache = +$("cache").value / 100;
+  const maxReq = +$("maxReq").value;
+  const cal = +$("cal").value / 100;
+  const hourly = Math.max(1, +$("hourly").value || 1);
+
+  $("memFracV").textContent = Math.round(memFrac * 100) + "%";
+  $("ctxV").textContent = ctx >= 1024 ? Math.round(ctx / 1024) + "K" : ctx;
+  $("inV").textContent = inTok;
+  $("outV").textContent = outTok;
+  $("cacheV").textContent = Math.round(cache * 100) + "%";
+  $("maxReqV").textContent = maxReq;
+  $("calV").textContent = Math.round(cal * 100) + "%";
+
+  const totalVram = gpu.vram * n;
+  const usable = totalVram * memFrac;
+  const weights = model.total * bpw;
+  const overhead = 2 + 1.2 * n;
+  const kvPool = usable - weights - overhead;
+
+  const kvTokenKB = model.kvKB;
+  const seqKB = kvTokenKB * ctx;
+  const warn = $("warn");
+
+  if (kvPool <= 0) {
+    warn.style.display = "block";
+    warn.textContent = "放不下：权重 " + gb(weights) + " 已超过可用显存 " + gb(usable) + "。请增加卡数、降低精度或换更小的模型。";
+    ["cConc","cTput","cQps","cP99"].forEach(id => $(id).innerHTML = '—<span class="u"></span>');
+    return;
+  }
+  warn.style.display = "none";
+
+  const concKV = Math.floor(kvPool * 1024 * 1024 / seqKB);
+  const conc = Math.max(1, Math.min(concKV, maxReq));
+
+  const peak = gpu.tflops * n * 1e12;
+  const bwEff = gpu.bw * n * (n > 1 ? 0.78 : 1);
+  const tMem = weights / (bwEff * 0.7);
+  const tCompTok = 2 * model.active * 1e9 / (peak * 0.45);
+  const bOpt = tMem / tCompTok;
+
+  const decodeTput = B => cal * B / Math.max(tMem, B * tCompTok);
+  const tput = decodeTput(conc);
+  const stream = decodeTput(1);
+  const prefillTput = cal * peak * 0.55 / (2 * model.active * 1e9);
+
+  const effIn = inTok * (1 - cache) + inTok * cache * 0.1;
+  const qpsD = tput / outTok;
+  const qpsP = prefillTput / effIn;
+  const qps = 1 / (1 / qpsD + 1 / qpsP);
+  const p99 = effIn / prefillTput + outTok / Math.max(stream, 1e-6);
+
+  $("cConc").innerHTML = fmt(conc, 0) + '<span class="u">路</span>';
+  $("cTput").innerHTML = fmt(tput, 0) + '<span class="u">tok/s</span>';
+  $("cQps").innerHTML = fmt(qps, 1) + '<span class="u">req/s</span>';
+  $("cP99").innerHTML = fmt(p99, 1) + '<span class="u">s</span>';
+
+  const total = Math.max(usable, weights + overhead + Math.max(kvPool, 0));
+  const pct = v => Math.max(0, Math.min(100, v / total * 100));
+  $("bW").style.width = pct(weights) + "%";
+  $("bKV").style.width = pct(Math.max(kvPool, 0)) + "%";
+  $("bOv").style.width = pct(overhead) + "%";
+  $("lgW").textContent = gb(weights);
+  $("lgKV").textContent = gb(Math.max(kvPool, 0));
+  $("lgOv").textContent = gb(overhead);
+  $("lgFree").textContent = gb(Math.max(usable - weights - overhead - kvPool, 0));
+
+  $("oW").textContent = gb(weights);
+  $("oKV").textContent = kvTokenKB >= 1 ? kvTokenKB.toFixed(0) + " KB/token" : (kvTokenKB * 1024).toFixed(0) + " B/token";
+  $("oSeq").textContent = seqKB >= 1024 ? gb(seqKB / 1024 / 1024) : seqKB.toFixed(0) + " MB";
+  $("oPool").textContent = gb(Math.max(kvPool, 0));
+  $("oStream").textContent = stream.toFixed(1) + " tok/s";
+  $("oPrefill").textContent = fmt(prefillTput, 0) + " tok/s";
+  $("oEffIn").textContent = fmt(effIn, 0) + " token";
+  $("oBottle").textContent = concKV < maxReq ? "KV 显存（并发被卡住）" : (qpsP < qpsD ? "预填充算力" : "解码带宽");
+  const tokPerHour = qps * 3600 * (inTok + outTok);
+  $("oCost").textContent = "¥" + (hourly / tokPerHour * 1e6).toFixed(2);
+  $("oDay").textContent = fmt(qps * 86400 * 0.7, 0) + " 次/天（×0.7 余量）";
+
+  drawChart(decodeTput, conc, concKV, maxReq, bOpt);
+}
+
+function drawChart(decodeTput, conc, concKV, maxReq, bOpt) {
+  const W = 560, H = 190, padL = 46, padR = 12, padT = 12, padB = 26;
+  const maxB = Math.max(2, Math.min(Math.min(concKV, maxReq) * 2, 512));
+  const pts = [];
+  for (let i = 1; i <= maxB; i++) pts.push([i, decodeTput(i)]);
+  const maxY = Math.max(...pts.map(p => p[1])) * 1.1;
+  const x = b => padL + (b - 1) / (maxB - 1) * (W - padL - padR);
+  const y = v => H - padB - v / maxY * (H - padT - padB);
+  const d = pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join(" ");
+  const cx = x(Math.min(conc, maxB));
+  const cy = y(decodeTput(Math.min(conc, maxB)));
+
+  const ticks = [0, 0.5, 1].map(f => ({ v: maxY * f, y: y(maxY * f) }));
+  const grid = ticks.map(t =>
+    '<line x1="' + padL + '" y1="' + t.y + '" x2="' + (W - padR) + '" y2="' + t.y + '" stroke="currentColor" stroke-opacity="0.12"/>' +
+    '<text x="' + (padL - 6) + '" y="' + (t.y + 3) + '" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.5">' + Math.round(t.v) + '</text>'
+  ).join("");
+
+  $("chart").innerHTML =
+    grid +
+    '<path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2"/>' +
+    '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + (H - padB) + '" stroke="var(--accent)" stroke-opacity="0.35" stroke-dasharray="3 3"/>' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="var(--accent)"/>' +
+    '<text x="' + (padL) + '" y="' + (H - 8) + '" font-size="9" fill="currentColor" fill-opacity="0.5">1 路</text>' +
+    '<text x="' + (W - padR) + '" y="' + (H - 8) + '" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.5">' + Math.round(maxB) + ' 路</text>';
+
+  const sat = bOpt < Math.min(concKV, maxReq);
+  $("chartNote").textContent = sat
+    ? "当前并发已越过计算饱和点（约 " + Math.round(bOpt) + " 路），再往上加并发只增延迟不增吞吐。"
+    : "当前并发仍在带宽受限区间，加并发几乎线性增吞吐；饱和点约在 " + (isFinite(bOpt) ? Math.round(bOpt) : "—") + " 路。";
+}
+
+initSelects();
+syncCal();
+$("model").addEventListener("change", () => { syncCal(); calc(); });
+$("gpu").addEventListener("change", () => { syncCal(); calc(); });
+["count","prec","memFrac","ctx","inTok","outTok","cache","maxReq","cal","hourly"]
+  .forEach(id => { $(id).addEventListener("input", calc); $(id).addEventListener("change", calc); });
+calc();
+</script>
+</body>
+</html>
