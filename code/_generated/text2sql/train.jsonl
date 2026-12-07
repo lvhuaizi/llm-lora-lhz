@@ -1,0 +1,1 @@
+{"db_path":"text2sql/assets/toy.db","gold_sql":"SELECT name FROM students ORDER BY id;","id":"6818ac77844e7a28b3cef9ae17c5a0a30ba50a9f53866b1d0f00071e909c999b","question":"按编号列出学生姓名","teaching_simulation":true}

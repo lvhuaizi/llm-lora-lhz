@@ -1,0 +1,1 @@
+{"db_path":"","gold_sql":"SELECT name FROM students ORDER BY id;","id":"2511999b3a2d3ca9b4c064e49ffbb52f743327642b89d6f18ab410726ada4cf7","prediction":"","question":"按编号列出学生姓名","teaching_simulation":true}

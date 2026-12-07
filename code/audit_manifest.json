@@ -1,0 +1,3450 @@
+{
+  "schema_version": "1.0.0",
+  "created_at": "2026-12-07",
+  "purpose": "冻结 9 篇指定来源的字节指纹与逐节去向，登记冲突、版本证据和后续核验入口，供原子事实核验、代码回归测试与主手册写作共同使用；本文件不代表事实核验或代码测试已经完成。",
+  "fact_id_note": "MODEL-034..042 为有意跳号：相关显存与配置主题由 MEM-* 记录以避免重复，不是漏审；PARAM-* 按完整配置快照记录以防断章取义，MODEL/ALG/API 按原子命题记录，粒度差异属设计。",
+  "manual_path": "LoRA微调技术手册.md",
+  "original_files_policy": "unchanged",
+  "sectioning_rule": "仅统计 fenced code 之外的 Markdown H1/H2；每节从标题行起，到下一个 H1/H2 前一行或文件末尾止，H3 及以下归属当前 H1/H2。R1 正文无 H1，增补 R1-S00 preamble。标题文本保留原文，去掉行首 # 标记。",
+  "anchor_plan": {
+    "ch-00": "使用说明与证据契约",
+    "ch-01": "要不要微调",
+    "ch-02": "LoRA、QLoRA 与后训练边界",
+    "ch-03": "基座与工具链选型",
+    "ch-04": "数据契约与质量控制",
+    "ch-05": "训练与实验设计",
+    "ch-06": "评测、badcase 与发布门禁",
+    "ch-07": "导出、部署与持续迭代",
+    "ch-08": "RAG 拒答与引用",
+    "ch-09": "Agent 工具调用",
+    "ch-10": "故障诊断结构化抽取",
+    "ch-11": "Text2SQL 与可验证奖励",
+    "ch-12": "多模态非标票据",
+    "appendix-a": "版本与源码地图",
+    "appendix-b": "事实与来源台账",
+    "appendix-c": "九篇来源映射与冲突消解",
+    "appendix-d": "数据契约与 badcase 字段"
+  },
+  "sources": [
+    {
+      "source_id": "R1",
+      "path": "lora是否还被需要.md",
+      "title": "LoRA 是否还被需要",
+      "bytes": 16344,
+      "lines": 451,
+      "sha256": "7bb14d8cd75831c552d55dff63beb612a5889698c3bc5f6f33bdb13f32d07856",
+      "sections": [
+        {
+          "section_id": "R1-S00",
+          "heading_level": 0,
+          "original_title": "preamble（正文开头，无 H1）",
+          "start_line": 1,
+          "end_line": 13,
+          "target_anchor": "ch-01",
+          "action": "absorb",
+          "reason": "保留 LoRA 不再是默认选项及先诊断问题根因的核心判断，作为决策章导语。"
+        },
+        {
+          "section_id": "R1-S01",
+          "heading_level": 2,
+          "original_title": "一、现在什么情况下需要 LoRA 微调？",
+          "start_line": 14,
+          "end_line": 36,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "问题类型表与 R2、C0 的决策链重复，合并为知识、行为、流程三类边界及例外说明。"
+        },
+        {
+          "section_id": "R1-S02",
+          "heading_level": 2,
+          "original_title": "二、最值得做 LoRA 微调的 6 类场景",
+          "start_line": 37,
+          "end_line": 263,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "六类场景作为决策章总览，与 C1—C5 的详细案例去重；保留小模型替代而非 LoRA 自动提速的边界。"
+        },
+        {
+          "section_id": "R1-S03",
+          "heading_level": 2,
+          "original_title": "三、哪些场景不建议做 LoRA？",
+          "start_line": 264,
+          "end_line": 292,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "反例表与 RAG 排查顺序并入统一决策链，删除与其他来源重复的同义表述。"
+        },
+        {
+          "section_id": "R1-S04",
+          "heading_level": 2,
+          "original_title": "四、如果一个 Agent / RAG 项目确实需要微调，应该怎么做？",
+          "start_line": 293,
+          "end_line": 363,
+          "target_anchor": "ch-05",
+          "action": "merge",
+          "reason": "七步实施流程和三组对照构成训练与实验设计主干；数据清洗见 ch-04，指标与发布门禁见 ch-06，部署迭代见 ch-07。"
+        },
+        {
+          "section_id": "R1-S05",
+          "heading_level": 2,
+          "original_title": "五、现在做 LoRA，需要掌握哪些技术？",
+          "start_line": 364,
+          "end_line": 383,
+          "target_anchor": "ch-02",
+          "action": "merge",
+          "reason": "技术链路和 LoRA/QLoRA 定义并入概念章，工具版本与参数默认值不在此固化。"
+        },
+        {
+          "section_id": "R1-S06",
+          "heading_level": 2,
+          "original_title": "六、结合求职面试，应该怎么回答？",
+          "start_line": 384,
+          "end_line": 407,
+          "target_anchor": "appendix-c",
+          "action": "remove",
+          "reason": "重复面试话术仅保留来源映射与删除记录：内容基本复述 R1-S01 至 R1-S04，无新增技术事实或独立验收标准，不为覆盖而保留。"
+        },
+        {
+          "section_id": "R1-S07",
+          "heading_level": 2,
+          "original_title": "七、建议重点准备的三个实战微调项目",
+          "start_line": 408,
+          "end_line": 446,
+          "target_anchor": "ch-05",
+          "action": "merge",
+          "reason": "项目清单与五项能力改写为训练实验及验收清单，和五个案例及 R3 项目路线去重，删除求职口号；评测验收口径见 ch-06。"
+        },
+        {
+          "section_id": "R1-S08",
+          "heading_level": 2,
+          "original_title": "参考资料",
+          "start_line": 447,
+          "end_line": 451,
+          "target_anchor": "appendix-b",
+          "action": "merge",
+          "reason": "链接进入统一事实与来源台账；Task 2 核对链接与所支撑原子事实，不将链接存在等同于结论已证实。"
+        }
+      ]
+    },
+    {
+      "source_id": "R2",
+      "path": "什么时候做lora微调.md",
+      "title": "什么时候做 LoRA 微调：后训练里的「手术刀」选型",
+      "bytes": 14051,
+      "lines": 235,
+      "sha256": "c647a8d625b1b240ea7d1a90294f32e4499c3492b9d108e8dcfa40fac31a6c77",
+      "sections": [
+        {
+          "section_id": "R2-S00",
+          "heading_level": 1,
+          "original_title": "什么时候做 LoRA 微调：后训练里的「手术刀」选型",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-00",
+          "action": "merge",
+          "reason": "保留先根因、再决策、后验证的导读主旨，删除黑马品牌、课程模块和「学完」课堂口吻。"
+        },
+        {
+          "section_id": "R2-S01",
+          "heading_level": 2,
+          "original_title": "1. 学习目标与项目产出",
+          "start_line": 8,
+          "end_line": 20,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "四类可验证动作转为要不要微调的读者自检与决策书验收项，量化 gate 的统一定义见 ch-06；删除课程讲次和特定教学交付路径。"
+        },
+        {
+          "section_id": "R2-S02",
+          "heading_level": 2,
+          "original_title": "2. 核心概念与术语表",
+          "start_line": 21,
+          "end_line": 38,
+          "target_anchor": "ch-02",
+          "action": "absorb",
+          "reason": "术语表是后续章节共同词汇基础；行为与知识的区分保留为工程启发式而非严格能力边界。"
+        },
+        {
+          "section_id": "R2-S03",
+          "heading_level": 2,
+          "original_title": "3. 决策地图与根因分流",
+          "start_line": 39,
+          "end_line": 73,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "决策图和根因表与 R1、C0 合并成一张主决策图，保留基线与 Bad Case 前置条件。"
+        },
+        {
+          "section_id": "R2-S04",
+          "heading_level": 2,
+          "original_title": "4. 关键逻辑与伪代码",
+          "start_line": 74,
+          "end_line": 120,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "伪代码仅作决策逻辑说明，不冒充可运行实现；上线 gate 与 ch-06 统一指标口径并去重。"
+        },
+        {
+          "section_id": "R2-S05",
+          "heading_level": 2,
+          "original_title": "5. 业务实战：五个真需求从数据到上线",
+          "start_line": 121,
+          "end_line": 161,
+          "target_anchor": "ch-01",
+          "action": "correct",
+          "reason": "五类需求作为候选场景保留；唯一低成本路径、固定提升幅度、延迟和资源数字须改为待实测条件，路线绝对化随 CF-002 审查。"
+        },
+        {
+          "section_id": "R2-S06",
+          "heading_level": 2,
+          "original_title": "6. 常见坑与排障清单",
+          "start_line": 162,
+          "end_line": 175,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "七类问题主要作为知识、格式、流程、性能与基线前置的决策误区并入本章；量化 gate 与上线坏例回归见 ch-06，换基座对照实验见 ch-05。"
+        },
+        {
+          "section_id": "R2-S07",
+          "heading_level": 2,
+          "original_title": "7. 课堂任务与验收标准",
+          "start_line": 176,
+          "end_line": 188,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "保留可操作的决策书、反例判断和成本对比验收，作为要不要微调的章节自检；删除课堂级别、讲次与教学管理口吻。"
+        },
+        {
+          "section_id": "R2-S08",
+          "heading_level": 2,
+          "original_title": "8. 小结与自检题",
+          "start_line": 189,
+          "end_line": 222,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "小结并回本章，八道题去重后作为要不要微调的章节自检；课程编号、固定回放比例和单卡配置不得当作已验证事实。"
+        },
+        {
+          "section_id": "R2-S09",
+          "heading_level": 2,
+          "original_title": "参考资料",
+          "start_line": 223,
+          "end_line": 235,
+          "target_anchor": "appendix-b",
+          "action": "merge",
+          "reason": "官方与延伸阅读链接进入统一事实与来源台账，删除末尾品牌课程导览；延伸阅读与官方文档分级展示。"
+        }
+      ]
+    },
+    {
+      "source_id": "R3",
+      "path": "哪些模型可以用来做微调？.md",
+      "title": "哪些模型适合做微调（选型与工程实践）",
+      "bytes": 14288,
+      "lines": 189,
+      "sha256": "7f180d649d2ade00b9645af50117f122707086c6e516785a8a3536cfa3f56297",
+      "sections": [
+        {
+          "section_id": "R3-S00",
+          "heading_level": 1,
+          "original_title": "哪些模型适合做微调（选型与工程实践）",
+          "start_line": 1,
+          "end_line": 4,
+          "target_anchor": "ch-03",
+          "action": "correct",
+          "reason": "保留任务、显存、许可和推理生态四维选型原则；具体模型家族及优先级须与 CF-009 官方模型卡核验结果一致。"
+        },
+        {
+          "section_id": "R3-S01",
+          "heading_level": 2,
+          "original_title": "一、选型前先回答三个问题",
+          "start_line": 5,
+          "end_line": 12,
+          "target_anchor": "ch-03",
+          "action": "absorb",
+          "reason": "三个问题可直接作为模型选型章的检查清单，不引入时效性参数结论。"
+        },
+        {
+          "section_id": "R3-S02",
+          "heading_level": 2,
+          "original_title": "二、主流适合微调的模型",
+          "start_line": 13,
+          "end_line": 29,
+          "target_anchor": "ch-03",
+          "action": "correct",
+          "reason": "整张模型表受 CF-009 阻塞：型号、尺寸、激活参数、上下文和许可证逐条绑定具体模型卡，原子事实与官方来源进入 appendix-b，选型正文保留在本章；未核实项不得入主手册事实层。"
+        },
+        {
+          "section_id": "R3-S03",
+          "heading_level": 2,
+          "original_title": "三、\"好微调\"模型的共性特点",
+          "start_line": 30,
+          "end_line": 38,
+          "target_anchor": "ch-03",
+          "action": "correct",
+          "reason": "Dense/MoE、Instruct/Base 和词表显存作为选型考虑保留；90%、词表大小及普遍效果断言须降级为经验假设或补证据。"
+        },
+        {
+          "section_id": "R3-S04",
+          "heading_level": 2,
+          "original_title": "四、LoRA 微调工程最佳实践",
+          "start_line": 39,
+          "end_line": 120,
+          "target_anchor": "ch-05",
+          "action": "correct",
+          "reason": "训练超参与对照实验作为本章主干；all-linear、Rank、学习率、Batch、回放比例等按 CF-008 改为有证据等级的实验起点，示例数字不冒充实测。数据质量见 ch-04，闭环评测见 ch-06，部署见 ch-07。"
+        },
+        {
+          "section_id": "R3-S05",
+          "heading_level": 2,
+          "original_title": "五、不同 GPU 显存选多大模型",
+          "start_line": 121,
+          "end_line": 135,
+          "target_anchor": "ch-03",
+          "action": "merge",
+          "reason": "显存表仅作为基座选型的粗粒度规划假设，与 ch-07 的部署资源估算衔接；必须保留架构、序列、Batch、量化与框架等适用条件。"
+        },
+        {
+          "section_id": "R3-S06",
+          "heading_level": 2,
+          "original_title": "六、模型选型对比与实验安排",
+          "start_line": 136,
+          "end_line": 158,
+          "target_anchor": "ch-03",
+          "action": "correct",
+          "reason": "模型家族对比以基座选型为主锚点，同数据同评测的安排见 ch-05；模型能力强弱、优先级和具体型号经 CF-009 核验，主观比较不写成统一跑分事实。"
+        },
+        {
+          "section_id": "R3-S07",
+          "heading_level": 2,
+          "original_title": "七、建议的实战项目与研究路线",
+          "start_line": 159,
+          "end_line": 189,
+          "target_anchor": "ch-05",
+          "action": "merge",
+          "reason": "四阶段可复现实验路线转为训练与实验验收模板，与 R1 和五个案例去重；最终模型推荐仍受 CF-009 约束，发布验收见 ch-06。"
+        }
+      ]
+    },
+    {
+      "source_id": "C0",
+      "path": "微调场景案例集/00--总索引--场景地图与决策链.md",
+      "title": "微调场景案例集 · 总索引：场景地图与决策链",
+      "bytes": 16477,
+      "lines": 141,
+      "sha256": "1a41a7da8dd1f0952d32effb2ef03535d0d16fe7c31db069b2fdd96fcec6272b",
+      "sections": [
+        {
+          "section_id": "C0-S00",
+          "heading_level": 1,
+          "original_title": "微调场景案例集 · 总索引：场景地图与决策链",
+          "start_line": 1,
+          "end_line": 8,
+          "target_anchor": "ch-00",
+          "action": "correct",
+          "reason": "保留五案例与两篇公共篇的导航范围和版本导读；所有命令均为真实示例的说法按 CF-007 改为资产分类，排除资料仅作背景不作合并来源。"
+        },
+        {
+          "section_id": "C0-S01",
+          "heading_level": 2,
+          "original_title": "1. 场景地图",
+          "start_line": 9,
+          "end_line": 26,
+          "target_anchor": "ch-00",
+          "action": "merge",
+          "reason": "五个正例与反例总起并入手册导航；未列入 9 篇的 06 部署与 07 评估外链不展开，显存数字仅保留为待复核示例口径。"
+        },
+        {
+          "section_id": "C0-S02",
+          "heading_level": 2,
+          "original_title": "2. 案例 0：三问识别「不该微调」的场景",
+          "start_line": 27,
+          "end_line": 69,
+          "target_anchor": "ch-01",
+          "action": "merge",
+          "reason": "三类反例、性能补充问和正反例总表与 R1/R2 合并，保留故事化 Bad Case 但不重复决策结论。"
+        },
+        {
+          "section_id": "C0-S03",
+          "heading_level": 2,
+          "original_title": "3. 每篇案例文档的统一体例",
+          "start_line": 70,
+          "end_line": 84,
+          "target_anchor": "appendix-c",
+          "action": "remove",
+          "reason": "仅在九篇来源映射中记录删除：这是原案例集的授课编排和简历体例说明，且与各案例实际标题重复，无独立事实，超出主手册技术内容范围。"
+        },
+        {
+          "section_id": "C0-S04",
+          "heading_level": 2,
+          "original_title": "4. 学习路径建议",
+          "start_line": 85,
+          "end_line": 103,
+          "target_anchor": "ch-00",
+          "action": "merge",
+          "reason": "改为手册使用说明中的可选实践顺序和资源不足时的阅读路径，删除授课与求职口吻；热身命令与版本索引入 appendix-a，显存和外部 06/07 内容不直接吸收。"
+        },
+        {
+          "section_id": "C0-S05",
+          "heading_level": 2,
+          "original_title": "5. 全案例集统一口径",
+          "start_line": 104,
+          "end_line": 111,
+          "target_anchor": "ch-05",
+          "action": "correct",
+          "reason": "统一超参和回放比例按 CF-008 改为待验证起点；门禁由 ch-06 去重，部署纪律见 ch-07，默认值须回查固定提交源码。"
+        },
+        {
+          "section_id": "C0-S06",
+          "heading_level": 2,
+          "original_title": "6. ms-swift 源码地图（读案例时对照源码）",
+          "start_line": 112,
+          "end_line": 141,
+          "target_anchor": "appendix-a",
+          "action": "merge",
+          "reason": "作为固定提交下的源码阅读索引保留，排除未选中的 06/07 专属条目；每个行号、默认值和行为声明仍须源码审核。"
+        }
+      ]
+    },
+    {
+      "source_id": "C1",
+      "path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md",
+      "title": "案例 01 · RAG 知识库问答：拒答边界与引用格式微调",
+      "bytes": 30200,
+      "lines": 434,
+      "sha256": "0c8abc447a5cc2e33597058d959ef506bb87da31b3b8d88eacab822bff333afc",
+      "sections": [
+        {
+          "section_id": "C1-S00",
+          "heading_level": 1,
+          "original_title": "案例 01 · RAG 知识库问答：拒答边界与引用格式微调",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-08",
+          "action": "absorb",
+          "reason": "一句话场景清楚限定知识归 RAG、拒答与引用行为归微调，作为 RAG 拒答与引用章导语。"
+        },
+        {
+          "section_id": "C1-S01",
+          "heading_level": 2,
+          "original_title": "1. 业务背景与痛点",
+          "start_line": 8,
+          "end_line": 21,
+          "target_anchor": "ch-08",
+          "action": "absorb",
+          "reason": "三类 Bad Case 和真实检索噪声是 RAG 案例问题定义及后续测试输入来源。"
+        },
+        {
+          "section_id": "C1-S02",
+          "heading_level": 2,
+          "original_title": "2. 决策链判定",
+          "start_line": 22,
+          "end_line": 34,
+          "target_anchor": "ch-08",
+          "action": "merge",
+          "reason": "保留本案例如何满足微调前置条件，通用决策链只引用 ch-01，避免再次铺陈。"
+        },
+        {
+          "section_id": "C1-S03",
+          "heading_level": 2,
+          "original_title": "3. 模型与工具选型",
+          "start_line": 35,
+          "end_line": 42,
+          "target_anchor": "ch-08",
+          "action": "merge",
+          "reason": "保留案例角色分工，模型许可与显存声明由 ch-03 的证据约束，合并后零额外开销及部署实测由 ch-07 约束。"
+        },
+        {
+          "section_id": "C1-S04",
+          "heading_level": 2,
+          "original_title": "4. 数据工程",
+          "start_line": 43,
+          "end_line": 117,
+          "target_anchor": "ch-04",
+          "action": "correct",
+          "reason": "真实检索分布、拒答/边界/干扰样本及人工语义复核并入共性数据质量控制；RAG 场景语义见 ch-08，引用校验器输入输出与 CF-004 非连续编号修复见 appendix-d。"
+        },
+        {
+          "section_id": "C1-S05",
+          "heading_level": 2,
+          "original_title": "5. ms-swift 训练命令",
+          "start_line": 118,
+          "end_line": 208,
+          "target_anchor": "appendix-a",
+          "action": "merge",
+          "reason": "命令标为基于官方骨架的场景改写，源码摘录按固定提交复核；训练实验参数解释见 ch-05，与 C0 源码地图和其他案例共享公共索引。"
+        },
+        {
+          "section_id": "C1-S06",
+          "heading_level": 2,
+          "original_title": "6. 评测与门禁：从训练监控到放行",
+          "start_line": 209,
+          "end_line": 269,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "引用支持度、正确拒答与误拒率进入统一评测矩阵和发布门禁；RAG 特有测试输入链接 ch-08，教学目标值标为待标定而非通用门槛。"
+        },
+        {
+          "section_id": "C1-S07",
+          "heading_level": 2,
+          "original_title": "7. 部署：vLLM 链路、参数与容量估算",
+          "start_line": 270,
+          "end_line": 398,
+          "target_anchor": "ch-07",
+          "action": "merge",
+          "reason": "保留 RAG 上下文长度、前缀缓存和 Multi-LoRA 挂接点；未选中的 06 篇不作为内容来源，参数默认值回查源码。"
+        },
+        {
+          "section_id": "C1-S08",
+          "heading_level": 2,
+          "original_title": "8. 微调与 RAG 工程的边界",
+          "start_line": 399,
+          "end_line": 410,
+          "target_anchor": "ch-08",
+          "action": "absorb",
+          "reason": "责任矩阵和先查召回再查行为的排障顺序是防止微调越界的关键内容。"
+        },
+        {
+          "section_id": "C1-S09",
+          "heading_level": 2,
+          "original_title": "9. 常见坑与排障",
+          "start_line": 411,
+          "end_line": 421,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "六类症状并入统一 badcase 回归与排障表，案例特定处置链接回 ch-08，避免与 R2/R3 重复。"
+        },
+        {
+          "section_id": "C1-S10",
+          "heading_level": 2,
+          "original_title": "10. 简历写法与面试问答",
+          "start_line": 422,
+          "end_line": 434,
+          "target_anchor": "ch-08",
+          "action": "merge",
+          "reason": "将可验证 STAR 字段和五个问题转为 RAG 场景验收与自检；重复面试话术删除并在 appendix-c 留消解记录，A/B/C/D 等占位数字不得写成实测结果。"
+        }
+      ]
+    },
+    {
+      "source_id": "C2",
+      "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+      "title": "案例 02 · Agent 工具调用微调：智能客服工单系统",
+      "bytes": 34134,
+      "lines": 518,
+      "sha256": "c7374a36a7ede6cd741f5946a55349b014803c829d1eb100e583f786f2007be1",
+      "sections": [
+        {
+          "section_id": "C2-S00",
+          "heading_level": 1,
+          "original_title": "案例 02 · Agent 工具调用微调：智能客服工单系统",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-09",
+          "action": "absorb",
+          "reason": "案例导语明确模型工具使用能力与 LangGraph 流程控制的责任边界，作为 Agent 工具调用章导语。"
+        },
+        {
+          "section_id": "C2-S01",
+          "heading_level": 2,
+          "original_title": "1. 业务背景与痛点",
+          "start_line": 8,
+          "end_line": 22,
+          "target_anchor": "ch-09",
+          "action": "absorb",
+          "reason": "五工具场景和四类 Bad Case 为 Agent 数据覆盖与端到端测试提供具体问题定义。"
+        },
+        {
+          "section_id": "C2-S02",
+          "heading_level": 2,
+          "original_title": "2. 决策链判定",
+          "start_line": 23,
+          "end_line": 33,
+          "target_anchor": "ch-09",
+          "action": "merge",
+          "reason": "保留为什么 Schema 约束不足以解决工具选择与多轮传参，通用决策步骤引用 ch-01。"
+        },
+        {
+          "section_id": "C2-S03",
+          "heading_level": 2,
+          "original_title": "3. 模型与工具选型",
+          "start_line": 34,
+          "end_line": 42,
+          "target_anchor": "ch-09",
+          "action": "correct",
+          "reason": "agent_template、loss_scale 与编排层的角色保留，具体模型和许可证声明按 ch-03 的统一选型证据处理；第 39 行“换模型不用改数据”按 CF-005 在 ch-09 纠正为按模型 chat template、agent_template 与工具解析支持判断的条件式结论。"
+        },
+        {
+          "section_id": "C2-S04",
+          "heading_level": 2,
+          "original_title": "4. 数据工程",
+          "start_line": 43,
+          "end_line": 131,
+          "target_anchor": "ch-04",
+          "action": "correct",
+          "reason": "统一轨迹格式、多轮依赖、错误恢复、负样本及训练前校验并入共性数据质量控制；代码输入输出见 appendix-d，进入主手册前仍需真实数据测试。第 47 行所引格式说明不得推出跨模型无条件复用，模板与解析边界随 CF-005 在 ch-09 校正。"
+        },
+        {
+          "section_id": "C2-S05",
+          "heading_level": 2,
+          "original_title": "5. ms-swift 训练命令",
+          "start_line": 132,
+          "end_line": 300,
+          "target_anchor": "appendix-a",
+          "action": "correct",
+          "reason": "训练命令与源码透视按固定提交整理；第 299 行差异只有三处不实，必须依 CF-005 生成完整差异表并说明新增/删除参数影响，实验参数语义见 ch-05。"
+        },
+        {
+          "section_id": "C2-S06",
+          "heading_level": 2,
+          "original_title": "6. 评测与门禁：从训练监控到放行",
+          "start_line": 301,
+          "end_line": 359,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "工具选择、逐字段参数、多轮一致率和沙箱完成率纳入统一评测与发布门禁，Agent 特有轨迹定义链接 ch-09，保留不能只看格式合规的警示。"
+        },
+        {
+          "section_id": "C2-S07",
+          "heading_level": 2,
+          "original_title": "7. 部署：vLLM 链路、参数与容量估算",
+          "start_line": 360,
+          "end_line": 483,
+          "target_anchor": "ch-07",
+          "action": "merge",
+          "reason": "训练推理模板一致、多轮上下文和工具前缀缓存作为部署检查项；外部 06 仅视作未合并引用，默认值需源码核验。"
+        },
+        {
+          "section_id": "C2-S08",
+          "heading_level": 2,
+          "original_title": "8. 微调与 Agent 工程的边界",
+          "start_line": 484,
+          "end_line": 494,
+          "target_anchor": "ch-09",
+          "action": "absorb",
+          "reason": "权限、幂等、二次校验、重试和人工介入不可因微调撤除，是 Agent 生产安全边界。"
+        },
+        {
+          "section_id": "C2-S09",
+          "heading_level": 2,
+          "original_title": "9. 常见坑与排障",
+          "start_line": 495,
+          "end_line": 505,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "按模板、Loss、错误恢复、多轮数据和过度调用归类进统一 badcase 回归与排障矩阵，Agent 特有处置链接 ch-09，all-linear 不作绝对修复承诺。"
+        },
+        {
+          "section_id": "C2-S10",
+          "heading_level": 2,
+          "original_title": "10. 简历写法与面试问答",
+          "start_line": 506,
+          "end_line": 518,
+          "target_anchor": "ch-09",
+          "action": "merge",
+          "reason": "转为 Agent 场景验收和五个自检问题，STAR 数字仅占位；与其他案例重复的面试表达删除并在 appendix-c 留消解记录。第 367 行问答按 CF-005 在 ch-09 改为条件式结论，删除“换模型换模板不用改数据”和无条件自动处理 loss 的绝对表述。"
+        }
+      ]
+    },
+    {
+      "source_id": "C3",
+      "path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md",
+      "title": "案例 03 · 制造业设备故障诊断：结构化抽取（SFT + LoRA）",
+      "bytes": 30984,
+      "lines": 505,
+      "sha256": "29e9d0aa9a2dfe64152504345634f3ffeee50e1a907370219b6936ea46d78819",
+      "sections": [
+        {
+          "section_id": "C3-S00",
+          "heading_level": 1,
+          "original_title": "案例 03 · 制造业设备故障诊断：结构化抽取（SFT + LoRA）",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-10",
+          "action": "merge",
+          "reason": "保留故障分类、原因抽取与私有化替代的案例主旨，作为故障诊断结构化抽取章导语；删除简历优先级和最高 ROI 等未经实测的推介口吻。"
+        },
+        {
+          "section_id": "C3-S01",
+          "heading_level": 2,
+          "original_title": "1. 业务背景与痛点",
+          "start_line": 8,
+          "end_line": 21,
+          "target_anchor": "ch-10",
+          "action": "absorb",
+          "reason": "企业枚举口径、复合原因和私有化约束构成故障诊断案例需求与数据分层依据。"
+        },
+        {
+          "section_id": "C3-S02",
+          "heading_level": 2,
+          "original_title": "2. 决策链判定",
+          "start_line": 22,
+          "end_line": 32,
+          "target_anchor": "ch-10",
+          "action": "correct",
+          "reason": "专业分类抽取适合进入微调评估的判断保留；ROI 最高和成本降一个数量级须改为业务实测后才能成立的假设。"
+        },
+        {
+          "section_id": "C3-S03",
+          "heading_level": 2,
+          "original_title": "3. 模型与工具选型",
+          "start_line": 33,
+          "end_line": 41,
+          "target_anchor": "ch-10",
+          "action": "merge",
+          "reason": "教师离线初标、学生私有化和 Pydantic 兜底的角色保留，具体模型、显存和许可由 ch-03 与 appendix-b 的选型证据约束。"
+        },
+        {
+          "section_id": "C3-S04",
+          "heading_level": 2,
+          "original_title": "4. 数据工程",
+          "start_line": 42,
+          "end_line": 117,
+          "target_anchor": "ch-04",
+          "action": "absorb",
+          "reason": "脱敏、教师初标、Schema/枚举校验、人审和长尾分层并入共性数据流水线；故障字段与代码输入输出见 appendix-d，32 类完整定义仍是业务输入而非已提供资产。"
+        },
+        {
+          "section_id": "C3-S05",
+          "heading_level": 2,
+          "original_title": "5. ms-swift 训练命令",
+          "start_line": 118,
+          "end_line": 207,
+          "target_anchor": "appendix-a",
+          "action": "merge",
+          "reason": "LoRA/QLoRA 命令标为场景改写并与官方原脚本分列，量化行为按固定提交源码复核，训练实验参数语义见 ch-05。"
+        },
+        {
+          "section_id": "C3-S06",
+          "heading_level": 2,
+          "original_title": "6. 评测与门禁：从训练监控到放行",
+          "start_line": 208,
+          "end_line": 311,
+          "target_anchor": "appendix-d",
+          "action": "correct",
+          "reason": "四层评估口径与模拟数字标识分别由 ch-10、ch-06 承载；评测代码输入输出及 CF-003 的严格 ID 对齐、真实 Schema 导入和空集处理归入本附录，回归通过后才能标为可运行或合入相应章节/附录。"
+        },
+        {
+          "section_id": "C3-S07",
+          "heading_level": 2,
+          "original_title": "7. 部署：vLLM 链路、量化与容量估算",
+          "start_line": 312,
+          "end_line": 470,
+          "target_anchor": "ch-07",
+          "action": "merge",
+          "reason": "合并、量化后全量回归和业务校验兜底进入部署章；QLoRA/vLLM 能力声明须按对应版本官方证据复核。"
+        },
+        {
+          "section_id": "C3-S08",
+          "heading_level": 2,
+          "original_title": "8. 微调与工程的边界",
+          "start_line": 471,
+          "end_line": 481,
+          "target_anchor": "ch-10",
+          "action": "absorb",
+          "reason": "知识、任务模式、格式约束和工单流程的责任矩阵完整且可转化为故障诊断架构验收项。"
+        },
+        {
+          "section_id": "C3-S09",
+          "heading_level": 2,
+          "original_title": "9. 常见坑与排障",
+          "start_line": 482,
+          "end_line": 492,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "长尾、教师错误、枚举漂移和过拟合进入统一 badcase 回归与排障表，场景特定处置链接 ch-10，回放比例等数字按 CF-008 降级为实验配置。"
+        },
+        {
+          "section_id": "C3-S10",
+          "heading_level": 2,
+          "original_title": "10. 简历写法与面试问答",
+          "start_line": 493,
+          "end_line": 505,
+          "target_anchor": "ch-10",
+          "action": "merge",
+          "reason": "保留可证伪的故障诊断项目验收问题，重复面试话术删除并在 appendix-c 留消解记录；未经实测的成本、数据量与效果暗示删除，占位数字不作事实。"
+        }
+      ]
+    },
+    {
+      "source_id": "C4",
+      "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+      "title": "案例 04 · Text-to-SQL：RLVR 与 GRPO（可验证奖励微调）",
+      "bytes": 30500,
+      "lines": 464,
+      "sha256": "c50e73408384d35a9a6b6f74664359bdf60b538c1ad95e6eab507bd94b221399",
+      "sections": [
+        {
+          "section_id": "C4-S00",
+          "heading_level": 1,
+          "original_title": "案例 04 · Text-to-SQL：RLVR 与 GRPO（可验证奖励微调）",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-11",
+          "action": "merge",
+          "reason": "保留执行结果可作为程序化奖励信号的案例主旨，作为 Text2SQL 与可验证奖励章导语；删去课程主线口吻，GRPO 是候选路线而非唯一结论。"
+        },
+        {
+          "section_id": "C4-S01",
+          "heading_level": 2,
+          "original_title": "1. 业务背景与痛点",
+          "start_line": 8,
+          "end_line": 21,
+          "target_anchor": "ch-11",
+          "action": "correct",
+          "reason": "三类 SQL Bad Case 保留；每条样本都能无噪声判定的绝对化表述按 CF-002 改为取决于判题器语义与数据库环境的假设。"
+        },
+        {
+          "section_id": "C4-S02",
+          "heading_level": 2,
+          "original_title": "2. 决策链判定",
+          "start_line": 22,
+          "end_line": 32,
+          "target_anchor": "ch-11",
+          "action": "correct",
+          "reason": "保留先基线、再选择后训练的决策过程；不选 DPO、只能 GRPO 等结论按 CF-002 改为候选路线比较。"
+        },
+        {
+          "section_id": "C4-S03",
+          "heading_level": 2,
+          "original_title": "3. 模型与工具选型",
+          "start_line": 33,
+          "end_line": 42,
+          "target_anchor": "ch-11",
+          "action": "merge",
+          "reason": "基座、rollout、ORM 和只读数据库的角色保留；基座与工具链共性选型见 ch-03，资源数字标为特定官方示例配置而非普遍最低需求。"
+        },
+        {
+          "section_id": "C4-S04",
+          "heading_level": 2,
+          "original_title": "4. 数据工程与判题器",
+          "start_line": 43,
+          "end_line": 102,
+          "target_anchor": "appendix-d",
+          "action": "correct",
+          "reason": "prompt、sql、db_path 数据字段及判题器代码输入输出归入本附录，共性数据质量见 ch-04；extract_sql 按 CF-001 修复 NameError，判题语义按 CF-002 在 ch-11 补行序、浮点、NULL、超时和抗奖励黑客测试。"
+        },
+        {
+          "section_id": "C4-S05",
+          "heading_level": 2,
+          "original_title": "5. ms-swift 训练命令",
+          "start_line": 103,
+          "end_line": 248,
+          "target_anchor": "appendix-a",
+          "action": "merge",
+          "reason": "QLoRA 与全参脚本作为不同资产和资源配置并列，源码默认值按固定提交逐项审核，训练实验与公共 rollout 解释见 ch-05。"
+        },
+        {
+          "section_id": "C4-S06",
+          "heading_level": 2,
+          "original_title": "6. 评测与门禁：从训练监控到放行",
+          "start_line": 249,
+          "end_line": 311,
+          "target_anchor": "ch-11",
+          "action": "absorb",
+          "reason": "独立测试集 EX、SQL 难度分层和 completions 人审是 Text2SQL/RLVR 特有评测，保留在本章；通用 badcase 回归与发布门禁见 ch-06，奖励曲线不能替代业务验收。"
+        },
+        {
+          "section_id": "C4-S07",
+          "heading_level": 2,
+          "original_title": "7. 部署：vLLM 链路、参数与容量估算",
+          "start_line": 312,
+          "end_line": 431,
+          "target_anchor": "ch-07",
+          "action": "merge",
+          "reason": "训练 rollout 与生产服务辨析及 SQL 安全底线进入部署章，未选中的 06 详细内容不吸收。"
+        },
+        {
+          "section_id": "C4-S08",
+          "heading_level": 2,
+          "original_title": "8. 微调与工程的边界",
+          "start_line": 432,
+          "end_line": 440,
+          "target_anchor": "ch-11",
+          "action": "absorb",
+          "reason": "Schema 供给、指标语义层和行列权限的职责边界防止把可变知识及安全控制写入权重。"
+        },
+        {
+          "section_id": "C4-S09",
+          "heading_level": 2,
+          "original_title": "9. 常见坑与排障",
+          "start_line": 441,
+          "end_line": 451,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "奖励黑客、采样显存、rollout 连接、难度偏置和长度退化纳入统一 badcase 回归与排障，Text2SQL 特有处置链接 ch-11；算法修复建议须另附来源证据。"
+        },
+        {
+          "section_id": "C4-S10",
+          "heading_level": 2,
+          "original_title": "10. 简历写法与面试问答",
+          "start_line": 452,
+          "end_line": 464,
+          "target_anchor": "ch-11",
+          "action": "correct",
+          "reason": "保留 Text2SQL 项目验收问题与占位指标，重复面试话术删除并在 appendix-c 留消解记录；无噪声及 GRPO 唯一性的问答按 CF-002 改写。"
+        }
+      ]
+    },
+    {
+      "source_id": "C5",
+      "path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md",
+      "title": "案例 05 · 多模态非标票据解析：Qwen-VL 垂类 LoRA",
+      "bytes": 27746,
+      "lines": 424,
+      "sha256": "9105a802339d56d298862a4ed9897221f938daf831b6169ab449911ca60b9673",
+      "sections": [
+        {
+          "section_id": "C5-S00",
+          "heading_level": 1,
+          "original_title": "案例 05 · 多模态非标票据解析：Qwen-VL 垂类 LoRA",
+          "start_line": 1,
+          "end_line": 7,
+          "target_anchor": "ch-12",
+          "action": "correct",
+          "reason": "保留非标版面与业务 Schema 适配主旨，作为多模态非标票据章导语；立竿见影等效果承诺改为需通用基线和对照实验验证的假设。"
+        },
+        {
+          "section_id": "C5-S01",
+          "heading_level": 2,
+          "original_title": "1. 业务背景与痛点",
+          "start_line": 8,
+          "end_line": 22,
+          "target_anchor": "ch-12",
+          "action": "absorb",
+          "reason": "多模板、手写、低质图像和字段角色混淆构成多模态困难子集与业务验收输入。"
+        },
+        {
+          "section_id": "C5-S02",
+          "heading_level": 2,
+          "original_title": "2. 决策链判定",
+          "start_line": 23,
+          "end_line": 33,
+          "target_anchor": "ch-12",
+          "action": "merge",
+          "reason": "保留先实测通用 VL 再决定微调的顺序，通用决策步骤引用 ch-01。"
+        },
+        {
+          "section_id": "C5-S03",
+          "heading_level": 2,
+          "original_title": "3. 模型与工具选型",
+          "start_line": 34,
+          "end_line": 41,
+          "target_anchor": "ch-12",
+          "action": "merge",
+          "reason": "视觉基座、冻结策略、预处理和字段校验的角色保留，基座与工具链共性选型见 ch-03，模型能力与显存数字须按版本和实测核验。"
+        },
+        {
+          "section_id": "C5-S04",
+          "heading_level": 2,
+          "original_title": "4. 数据工程",
+          "start_line": 42,
+          "end_line": 68,
+          "target_anchor": "ch-04",
+          "action": "absorb",
+          "reason": "困难样本分层、关键字段人核、归一化和个人信息合规并入共性数据质量控制；图像消息与票据字段契约见 appendix-d，多模态场景语义见 ch-12。"
+        },
+        {
+          "section_id": "C5-S05",
+          "heading_level": 2,
+          "original_title": "5. ms-swift 训练命令",
+          "start_line": 69,
+          "end_line": 156,
+          "target_anchor": "appendix-a",
+          "action": "merge",
+          "reason": "冻结与解冻路线作为对照实验资产配置，默认开关和 MAX_PIXELS 语义按固定提交源码审核，训练实验设计见 ch-05，公共导出命令去重。"
+        },
+        {
+          "section_id": "C5-S06",
+          "heading_level": 2,
+          "original_title": "6. 评测与门禁：从训练监控到放行",
+          "start_line": 157,
+          "end_line": 259,
+          "target_anchor": "appendix-d",
+          "action": "correct",
+          "reason": "字段与整单双口径及困难子集是 ch-12 的场景特有评测，通用发布门禁见 ch-06；概率解释按 CF-006 在 ch-12 修正，评测脚本输入输出及 CF-011 的严格 ID、静默截断与空输入修复归入本附录。"
+        },
+        {
+          "section_id": "C5-S07",
+          "heading_level": 2,
+          "original_title": "7. 部署：vLLM 链路、多模态参数与容量估算",
+          "start_line": 260,
+          "end_line": 391,
+          "target_anchor": "ch-07",
+          "action": "merge",
+          "reason": "多图上限、训练推理预处理一致、量化后回归和入库校验进入部署检查表，外部 06 详细内容不吸收。"
+        },
+        {
+          "section_id": "C5-S08",
+          "heading_level": 2,
+          "original_title": "8. 微调与工程的边界",
+          "start_line": 392,
+          "end_line": 400,
+          "target_anchor": "ch-12",
+          "action": "absorb",
+          "reason": "视觉能力、图像预处理、字段校验和业务知识四层职责清晰，可直接转为多模态架构边界。"
+        },
+        {
+          "section_id": "C5-S09",
+          "heading_level": 2,
+          "original_title": "9. 常见坑与排障",
+          "start_line": 401,
+          "end_line": 411,
+          "target_anchor": "ch-06",
+          "action": "merge",
+          "reason": "困难样本、分辨率、视觉冻结和预处理漂移进入统一 badcase 回归与排障表，场景特定处置链接 ch-12，all-linear 或解冻只作为待对比处置。"
+        },
+        {
+          "section_id": "C5-S10",
+          "heading_level": 2,
+          "original_title": "10. 简历写法与面试问答",
+          "start_line": 412,
+          "end_line": 424,
+          "target_anchor": "ch-12",
+          "action": "correct",
+          "reason": "转为多模态项目验收和自检，重复面试话术删除并在 appendix-c 留消解记录；整单概率问答按 CF-006 修正，STAR 占位数字和新 Adapter 效果不作保证。"
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CF-001",
+      "source_refs": [
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "82-83"
+        }
+      ],
+      "problem": "变量 match 被赋值为列表，但返回表达式读取未定义的 matches，任何匹配成功路径都会触发 NameError；空匹配分支也不能证明其他输入正确。",
+      "resolution": "统一变量名为 matches，并以提取函数单元测试固定行为：无围栏返回 None，单个及多个 SQL 围栏返回预期 SQL，空匹配不抛异常；回归通过前不得把判题器标为可运行。",
+      "evidence_needed": "test_text2sql_judge.py 的失败复现与修复后通过记录，覆盖无围栏、单围栏、多围栏、空匹配及 CRLF/空白变体。",
+      "target_anchor": "appendix-d",
+      "status": "open",
+      "verification": "后续真实回归命令：PYTHONIOENCODING=utf-8 python -m pytest code/tests/test_text2sql_judge.py -q；测试文件当前尚未创建，不得将本登记视为已测试。"
+    },
+    {
+      "conflict_id": "CF-002",
+      "source_refs": [
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "20"
+        },
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "28-31"
+        },
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "456"
+        },
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "460"
+        },
+        {
+          "source_id": "R2",
+          "path": "什么时候做lora微调.md",
+          "lines": "154-158"
+        }
+      ],
+      "problem": "把执行判题称为每条样本无噪声，并把可验证奖励场景直接等同为只能/首选 GRPO，忽略行序、浮点、NULL、数据库状态、等价查询、奖励黑客以及 SFT、DPO、RFT 和其他 RL 路线的适用条件。",
+      "resolution": "将无噪声改为需验证的判题器质量假设，列出语义边界和误判来源；以数据形态、奖励可靠性、基线和成本建立候选路线矩阵，GRPO 仅在前提满足时作为候选，不使用唯一或必然优于的措辞。",
+      "evidence_needed": "判题器假阳性/假阴性样例、语义边界人审记录，以及在相同基座和测试集上的候选路线选择依据；若无比选实验则只能保留条件化建议。",
+      "target_anchor": "ch-11",
+      "status": "open",
+      "verification": "后续人工语义审查加源码/算法资料审核；为行序、浮点、NULL、等价查询和常量命中补充真实判题测试，并用统一基线审查 SFT/DPO/RFT/GRPO 等候选路线，未完成前保留 open。"
+    },
+    {
+      "conflict_id": "CF-003",
+      "source_refs": [
+        {
+          "source_id": "C3",
+          "path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md",
+          "lines": "264-285"
+        },
+        {
+          "source_id": "C3",
+          "path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md",
+          "lines": "269"
+        },
+        {
+          "source_id": "C3",
+          "path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md",
+          "lines": "274"
+        }
+      ],
+      "problem": "zip(preds, golds) 会静默截断长度不一致或错位的预测与标注，样本没有严格 ID 对齐；your_schema 是不存在的伪依赖；空输入还会造成除零，宽泛异常也可能隐藏实现错误。",
+      "resolution": "使用唯一 sample_id 连接预测和标注，拒绝缺失、重复及集合不一致；从实际共享 Schema 模块导入 Diagnosis，并提供真实 32 类枚举测试夹具；显式处理空集和非法预测，区分数据错误与代码错误。",
+      "evidence_needed": "真实 Diagnosis Schema、带 ID 的小型金标/预测夹具，以及乱序、缺失、重复、长度不等、非法 JSON、空文件和正常样本的回归结果。",
+      "target_anchor": "appendix-d",
+      "status": "open",
+      "verification": "后续新增并真实运行 PYTHONIOENCODING=utf-8 python -m pytest code/tests/test_fault_diagnosis_eval.py -q；测试必须导入实际 Schema 而非 your_schema，并断言严格 ID 对齐和空集行为。"
+    },
+    {
+      "conflict_id": "CF-004",
+      "source_refs": [
+        {
+          "source_id": "C1",
+          "path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md",
+          "lines": "99-107"
+        }
+      ],
+      "problem": "校验器以片段数量 n_chunks 和最大引用编号 max(cited) 判断越界，把编号隐含为从 1 开始的连续区间；非连续片段编号会产生误判或漏判，也无法发现引用不存在的具体编号。",
+      "resolution": "从 user 中解析实际片段 ID 集合，从 assistant 解析实际引用 ID 集合，以 cited_ids - chunk_ids 判断未定义引用；另按明确策略检查重复、格式和是否允许编号缺口，不用数量或最大值代替集合关系。",
+      "evidence_needed": "RAG validator 对非连续编号、乱序编号、越界、零引用、拒答带引用及正常引用的测试向量和预期结果。",
+      "target_anchor": "appendix-d",
+      "status": "open",
+      "verification": "后续真实运行 PYTHONIOENCODING=utf-8 python -m pytest code/tests/test_rag_citation_validator.py -q；必须包含仅提供 [1]、[3] 且回答引用 [3] 应通过、引用 [2] 应失败等非连续用例。"
+    },
+    {
+      "conflict_id": "CF-005",
+      "source_refs": [
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "136-157"
+        },
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "273-299"
+        },
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "39"
+        },
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "160"
+        },
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "169"
+        },
+        {
+          "source_id": "C2",
+          "path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md",
+          "lines": "515"
+        }
+      ],
+      "problem": "第 299 行称场景命令与官方脚本差异只有三处不实；除模型、数据、Rank 外，还涉及 max_length、modules_to_save、use_liger_kernel、split_dataset_ratio、load_from_cache_file、save_steps 等新增、删除或变更。同稿第 39、160、169、367 行又把 agent_template 解耦扩大为“换模型不用改数据/模板可复用”，忽略模型 chat template 与 agent_template 的组合及默认匹配、工具调用/返回解析支持，以及 Hermes、ReAct、GLM 等输出标记、工具返回封装和 loss_scale 配置差异；统一输入数据格式不等于任意换模型无需改数据、换模板或重新验证。",
+      "resolution": "删除只有三处的结论，按参数逐项生成官方值、场景值、变化类型和影响说明的差异表；官方脚本原文与场景改写命令分栏，禁止把改写版称作官方原样示例。ch-09 主手册将“换模型无需改数据”改为条件式结论：按具体模型 chat template、可选或默认 agent_template、训练/推理工具解析支持及 Hermes/ReAct/GLM 等格式差异列出复用前提；仅在统一输入 schema、选定模板组合可渲染且训练/推理解析与标签/loss_scale 核验一致时声称原始工具轨迹可复用，否则调整数据、模板或解析配置并重新验证，不作跨模型无条件保证。",
+      "evidence_needed": "固定提交 ms-swift@36aa1d348f907508026deb510a954cc3325159fa 的真实源码证据：swift/template/base.py 的 Template.__init__、Template.agent_template、Template._preprocess_tools、Template._preprocess_tool_call；swift/template/template_meta.py 的 TemplateMeta.agent_template；swift/agent_template/mapping.py 的 agent_template_map；swift/agent_template/base.py 的 ReactCompatMixin._format_standalone_tool_responses（BaseAgentTemplate 可继承访问，但直接定义者是 ReactCompatMixin）；swift/agent_template/hermes.py 的 HermesAgentTemplate._format_tools、_format_tool_calls、_format_tool_responses、get_toolcall；swift/agent_template/glm4.py 的 ChatGLM4AgentTemplate 渲染和解析方法、GLM4AgentTemplate 对 ChatGLM4AgentTemplate 渲染/解析实现的继承（GLM4AgentTemplate 自身仅设置 is_glm4_0414），以及 GLM4_5AgentTemplate 的独立渲染和解析方法；swift/loss_scale/mapping.py 的 loss_scale_map/get_loss_scale、swift/loss_scale/agent.py 的 HermesLossScale/REACTLossScale 及 swift/loss_scale/config/hermes.json、react.json。另需固定提交下 examples/train/agent/loss_scale/train.sh 与 C2 两段命令的逐项 diff，以及每个参数变化的用途审核。",
+      "target_anchor": "ch-09",
+      "status": "open",
+      "verification": "后续人工差异表审核：逐行比较 C2:136-157 与 C2:273-297，并回查 ms-swift/examples/train/agent/loss_scale/train.sh，列出所有新增、删除、修改项。另做可检查的静态源码/文档核对：以固定提交 agent_template_map 与 TemplateMeta.agent_template/Template.agent_template 为支持边界，逐项核对主手册的模型—chat template—agent_template—loss_scale—训练/推理解析表，至少对照 hermes 与 glm4 的工具调用、工具返回渲染和解析及对应 loss_scale 配置，并单列无默认或未注册 agent_template、standalone tool response 抛 NotImplementedError 等不支持路径；只有已有真实运行日志时才记录跨模板编码/解析结果，本登记不承诺新增运行测试，差异表和静态核对完成前保持 open。"
+    },
+    {
+      "conflict_id": "CF-006",
+      "source_refs": [
+        {
+          "source_id": "C5",
+          "path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md",
+          "lines": "242"
+        },
+        {
+          "source_id": "C5",
+          "path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md",
+          "lines": "416"
+        },
+        {
+          "source_id": "C5",
+          "path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md",
+          "lines": "422"
+        }
+      ],
+      "problem": "由单字段 95% 推得 8 字段整单约六成，隐含各字段等准确率且正确事件相互独立；真实票据字段错误通常相关，字段 F1 也不等于字段正确率，因此该换算不能作为实际整单指标。",
+      "resolution": "将 0.95^8≈66.3% 写成带明确假设的算术演示：仅在 8 个字段、每个字段正确率均为 95%、且各字段正确事件相互独立时，它才是整单全对率的条件精确计算；它不是上界，取消独立性后也不能据此给出上界。正文分别报告字段 P/R/F1 与测试集整单全对率，STAR 中两类指标只填实测值。",
+      "evidence_needed": "概率表述人工审查记录，以及带逐字段 gold/pred 的票据测试集上直接计算的整单准确率和困难子集结果。",
+      "target_anchor": "ch-12",
+      "status": "open",
+      "verification": "后续人工文字审查确认独立性、等正确率及 F1 与正确率的区别均已说明。计划中的具体可复现入口为：PYTHONIOENCODING=utf-8 python code/evaluate.py --task multimodal --data-dir code/_generated --output-dir code/_generated/report；该命令当前未运行，code/evaluate.py 尚未提供，不得将本登记视为已测试。实现后，该 toy 命令只验证字段与整单的计算路径；真实业务结论必须在带逐字段 gold/pred 的业务测试集上直接统计整单全对率与困难子集结果，禁止由字段 F1 反推整单实测值。"
+    },
+    {
+      "conflict_id": "CF-007",
+      "source_refs": [
+        {
+          "source_id": "C0",
+          "path": "微调场景案例集/00--总索引--场景地图与决策链.md",
+          "lines": "5"
+        },
+        {
+          "source_id": "C1",
+          "path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md",
+          "lines": "118-147"
+        },
+        {
+          "source_id": "C4",
+          "path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md",
+          "lines": "57-60"
+        }
+      ],
+      "problem": "所有命令均指向真实示例文件会让读者误以为每条命令都是可直接运行的官方原例；实际同时存在官方原文、替换模型/数据/插件的场景改写、教学示意和伪代码，部分数据、Schema、插件及数据库并未随 9 篇提供。",
+      "resolution": "建立资产分类：upstream-verbatim、adapted-command、teaching-pseudocode、external-evidence；每条命令标注来源路径、固定提交、所需外部资产、是否执行过及验证状态，未测试项明确不可直接运行保证。",
+      "evidence_needed": "9 篇全部 fenced command/code 与链接资产的清单、分类和存在性检查；官方原文需 diff，场景改写需依赖审查，执行状态需真实命令日志。",
+      "target_anchor": "appendix-a",
+      "status": "open",
+      "verification": "后续运行只读资产分类检查并人工复核：枚举 9 篇代码围栏和 ms-swift 链接，核对路径、分类及外部依赖；任何执行冒烟另记命令、环境和结果，不能由文件存在推定命令可运行。"
+    },
+    {
+      "conflict_id": "CF-008",
+      "source_refs": [
+        {
+          "source_id": "R3",
+          "path": "哪些模型可以用来做微调？.md",
+          "lines": "47"
+        },
+        {
+          "source_id": "R3",
+          "path": "哪些模型可以用来做微调？.md",
+          "lines": "63-91"
+        },
+        {
+          "source_id": "C0",
+          "path": "微调场景案例集/00--总索引--场景地图与决策链.md",
+          "lines": "104-110"
+        }
+      ],
+      "problem": "all-linear 必选且显著优于部分层、极小 RL Rank 即可持平全参、固定学习率/Batch/Epoch，以及 5%—15% 回放可显著防遗忘等表述过于绝对；C0 又将其固化为全案例统一口径，缺少按模型、任务、数据和框架区分的证据等级。",
+      "resolution": "改为可复现实验起点而非普遍最优：target modules、Rank/Alpha、LR、Batch、Epoch 和回放比例均给出适用条件与对照项；区分官方默认、论文/文档证据、教学经验和本地实测，删除必选、显著、持平等无证据保证。",
+      "evidence_needed": "固定基座与数据上的 all-linear/部分层、不同 Rank、回放比例和学习率对照实验，或能直接支撑各项结论的官方/论文证据；教学经验单独标级。新增 PARAM-* 事实还须逐项静态核对当前文本或固定脚本中的参数名、数值、序列/生成长度、batch/累积、采样组数及证据标签；未来主手册的参数表、命令、默认值和“起步/最佳/统一口径”措辞也须逐项回链这些事实。",
+      "target_anchor": "ch-05",
+      "status": "open",
+      "verification": "后续人工证据分级与源码审核建立参数证据表；先对所有 PARAM-* 事实及未来主手册做静态参数覆盖检查，确认没有把教学模板写成已运行、把固定脚本写成普适默认或遗漏 max_length、num_generations、temperature、max_completion_length 等关键配置。关键效果断言需同基座、同数据、同评测的 A/B 实验支撑，未做实验时只能以待验证起始配置进入主手册；冲突未解决前保持 open。"
+    },
+    {
+      "conflict_id": "CF-009",
+      "source_refs": [
+        {
+          "source_id": "R3",
+          "path": "哪些模型可以用来做微调？.md",
+          "lines": "15-24"
+        }
+      ],
+      "problem": "模型表包含强时效性的型号、Dense/MoE 尺寸、激活参数、上下文窗口和许可证，且系列名可能覆盖多个变体；系列级概括不能替代具体模型卡，开放权重也不能推定统一商用许可。",
+      "resolution": "逐行拆成具体 model_id 的原子事实，型号、参数、上下文、模态和许可证分别绑定官方模型卡 URL、发布/更新信息和核验日期；系列内差异不得合并，查不到官方证据的单元格标未知并阻止进入主手册事实层。",
+      "evidence_needed": "R3 模型表每一行、每一个时效性字段对应的官方模型卡和许可证原文；DeepSeek 蒸馏等还需同时核对实际基座及衍生模型许可。",
+      "target_anchor": "appendix-b",
+      "status": "open",
+      "verification": "模型事实级官方核验已完成并写入 facts，保留固定 URL、精确型号、字段值和核验日期；CF-009 仍保持 open，因为主手册表格编写、双向人工审核和全量 URL 探活尚未完成，不得以 facts 已核验代替这些收尾工作。"
+    },
+    {
+      "conflict_id": "CF-010",
+      "source_refs": [
+        {
+          "path": "RLHF后训练实战--课程学习资料与实战手册/code/requirements.txt",
+          "lines": "4"
+        },
+        {
+          "path": "ms-swift/requirements/framework.txt",
+          "lines": "38"
+        }
+      ],
+      "problem": "RLHF 手册要求 trl>=1.19.0，而固定提交的 ms-swift 要求 trl>=0.15,<1.0，两者不存在可同时满足的 TRL 版本；直接共享环境会产生依赖解析冲突或 API 行为漂移。",
+      "resolution": "将两套栈记录为互斥环境，分别使用独立虚拟环境和锁文件，不强行统一 TRL；示例按所属栈标注，跨栈迁移前审查 API 与命令，版本冲突未解决前不给出合并安装命令。",
+      "evidence_needed": "两个隔离环境的依赖解析结果、实际安装版本、导入与最小训练/判题冒烟日志，以及相关 API 源码审核。",
+      "target_anchor": "appendix-a",
+      "status": "open",
+      "verification": "后续分别在两个全新隔离环境执行依赖安装和导入/最小冒烟测试，记录 python、pip、TRL、Transformers、PEFT 与 ms-swift 版本；不得以当前机器已安装版本代替可复现验证。"
+    },
+    {
+      "conflict_id": "CF-011",
+      "source_refs": [
+        {
+          "source_id": "C5",
+          "path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md",
+          "lines": "207-237"
+        }
+      ],
+      "problem": "票据评测同样使用 zip 对齐预测和金标，会静默忽略尾部样本且没有严格 ID；第 202—207 行字段 P/R/F1 的分母已有保护，空输入时字段指标返回 0，实际除零的是第 208 行 n_doc_ok/n_total，导致不完整测试集被误报或空测试集计算中断。",
+      "resolution": "按 ticket_id 严格连接并校验唯一性、缺失和额外样本，空输入返回明确错误或带状态的结果；所有被拒绝样本进入坏例清单，不允许静默截断。",
+      "evidence_needed": "带 ticket_id 的票据评测夹具，以及乱序、缺失、重复、空文件、非法 JSON 和正常输入的测试记录。",
+      "target_anchor": "appendix-d",
+      "status": "open",
+      "verification": "后续新增并真实运行 PYTHONIOENCODING=utf-8 python -m pytest code/tests/test_ticket_eval.py -q，断言严格 ID、空输入和非法样本行为，并在真实测试集复算字段 F1 与整单率。"
+    }
+  ],
+  "version_snapshots": [
+    {
+      "component": "ms-swift",
+      "snapshot_date": "2026-12-07",
+      "commit": "36aa1d348f907508026deb510a954cc3325159fa",
+      "version": "4.7.0.dev0",
+      "evidence_paths": [
+        "ms-swift/swift/version.py:2",
+        "ms-swift/.git/HEAD"
+      ],
+      "verification_command": "git -C ms-swift rev-parse HEAD",
+      "verification_result": "36aa1d348f907508026deb510a954cc3325159fa",
+      "usage_policy": "只读源码与示例证据；不纳入合并、不修改。行号和默认值必须在此提交下复核。"
+    },
+    {
+      "component": "trl",
+      "stack": "RLHF后训练实战--课程学习资料与实战手册",
+      "snapshot_date": "2026-12-07",
+      "constraint": "trl>=1.19.0",
+      "evidence_paths": [
+        "RLHF后训练实战--课程学习资料与实战手册/code/requirements.txt:4"
+      ],
+      "resolution_state": "open-conflict-CF-010"
+    },
+    {
+      "component": "trl",
+      "stack": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "snapshot_date": "2026-12-07",
+      "constraint": "trl>=0.15,<1.0",
+      "evidence_paths": [
+        "ms-swift/requirements/framework.txt:38"
+      ],
+      "resolution_state": "open-conflict-CF-010"
+    }
+  ],
+  "facts": [
+    {
+      "fact_id": "MODEL-001",
+      "statement": "Qwen/Qwen3-4B 是后训练 Dense 文本模型，模型卡 Training Stage 为 Pretraining & Post-training，基座为 Qwen/Qwen3-4B-Base。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "YAML base_model=Qwen/Qwen3-4B-Base；Model Overview > Training Stage: Pretraining & Post-training"},
+        {"url": "https://qwenlm.github.io/blog/qwen3/", "locator": "Qwen3 Dense 模型发布说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c；发布博客未固定",
+      "scope": "仅该精确仓库与 revision；不外推到 Qwen3 其他尺寸或后续型号。",
+      "source_disposition": "纠正 R3 的系列级概括，按具体型号吸收。"
+    },
+    {
+      "fact_id": "MODEL-002",
+      "statement": "Qwen3-4B 官方参数为总参数 4.0B、非嵌入参数 3.6B、36 层、32 个 Q 头、8 个 KV 头；固定 config 的 head_dim=128、vocab_size=151936。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "Model Overview 参数列表"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json", "locator": "num_hidden_layers、num_attention_heads、num_key_value_heads、head_dim、vocab_size 字段"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "scope": "BF16 权重以外的部署显存不得由这些字段直接推出。",
+      "source_disposition": "以精确值替换旧表约整尺寸。"
+    },
+    {
+      "fact_id": "MODEL-003",
+      "statement": "Qwen3-4B 原生上下文为 32768 tokens，固定 config.max_position_embeddings=40960；启用 YaRN 后可验证到 131072，静态 YaRN 可能影响短文本，短上下文场景不应默认开启。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "Model Overview > Context Length；Processing Long Texts 的 YaRN 与短文本警告"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json", "locator": "max_position_embeddings=40960；rope_scaling=null"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "scope": "区分原生长度、config 字段和 YaRN 扩展长度。",
+      "source_disposition": "纠正旧稿把系列最高长度写成当前型号原生长度。"
+    },
+    {
+      "fact_id": "MODEL-004",
+      "statement": "Qwen/Qwen3-4B 在固定 revision 的模型卡与 LICENSE 中使用 Apache-2.0。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "YAML 元数据 license: apache-2.0"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/LICENSE", "locator": "Apache License, Version 2.0 完整文本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "scope": "许可证结论仅属此仓库与 revision，正式合规仍需归档完整许可证。",
+      "source_disposition": "保留并绑定具体型号，不作系列推断。"
+    },
+    {
+      "fact_id": "MODEL-005",
+      "statement": "Qwen/Qwen3-8B 是后训练 Dense 文本模型，基座为 Qwen/Qwen3-8B-Base。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "YAML base_model=Qwen/Qwen3-8B-Base；Model Overview > Training Stage: Pretraining & Post-training"},
+        {"url": "https://qwenlm.github.io/blog/qwen3/", "locator": "Qwen3 Dense 模型发布说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218；发布博客未固定",
+      "scope": "仅该精确仓库与 revision。",
+      "source_disposition": "纠正 R3 系列级描述，按型号吸收。"
+    },
+    {
+      "fact_id": "MODEL-006",
+      "statement": "Qwen3-8B 官方参数为总参数 8.2B、非嵌入参数 6.95B、36 层、32 个 Q 头、8 个 KV 头、head_dim=128；固定 config.vocab_size=151936。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "Model Overview 参数列表"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/config.json", "locator": "num_hidden_layers、num_attention_heads、num_key_value_heads、head_dim、vocab_size 字段"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "用于身份、架构和 KV 算术，不是实测显存。",
+      "source_disposition": "以精确模型卡字段替换旧稿约数。"
+    },
+    {
+      "fact_id": "MODEL-007",
+      "statement": "Qwen3-8B 原生上下文为 32768 tokens，固定 config.max_position_embeddings=40960；YaRN 可到 131072，但静态 YaRN 可能影响短文本。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "Model Overview > Context Length；Processing Long Texts"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/config.json", "locator": "max_position_embeddings=40960；rope_scaling=null"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "131072 是有配置的 YaRN 扩展，不写成原生长度。",
+      "source_disposition": "纠正旧稿原生长度绝对化。"
+    },
+    {
+      "fact_id": "MODEL-008",
+      "statement": "Qwen/Qwen3-8B 在固定 revision 的模型卡与 LICENSE 中使用 Apache-2.0。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "YAML 元数据 license: apache-2.0"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/LICENSE", "locator": "Apache License, Version 2.0 完整文本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "仅属此仓库与 revision。",
+      "source_disposition": "保留并绑定精确型号。"
+    },
+    {
+      "fact_id": "MODEL-009",
+      "statement": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B 是基于 Qwen2.5-Math-7B 的 Dense 蒸馏模型，不是 DeepSeek-R1 671B 本体。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "Introduction 的 six dense models、Distillation、DeepSeek-R1-Distill Models 表的 Qwen2.5-Math-7B 基座及 671B 本体区分"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "scope": "不得把蒸馏学生参数量或能力等同于 R1 本体。",
+      "source_disposition": "纠正 R3 对 DeepSeek 蒸馏系列的含混表述。"
+    },
+    {
+      "fact_id": "MODEL-010",
+      "statement": "DeepSeek-R1-Distill-Qwen-7B 官方精确模型卡只给标称 7B，未给可引用的精确总参数；正文不得伪造精确总参数。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "模型卡 Distill 模型表仅列 Qwen2.5-Math-7B 与 7B 标称"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "scope": "标称尺寸不等于精确参数计数或显存。",
+      "source_disposition": "删除无官方字段支撑的精确参数写法。"
+    },
+    {
+      "fact_id": "MODEL-011",
+      "statement": "DeepSeek-R1-Distill-Qwen-7B 固定 config.max_position_embeddings=131072，但模型卡未把 131072 声明为原生上下文；只能写 config 字段值。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/config.json", "locator": "max_position_embeddings=131072"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "模型卡未提供原生 128K 声明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "scope": "config 字段与模型卡原生能力口径分列。",
+      "source_disposition": "纠正旧稿把 config 值改称原生上下文。"
+    },
+    {
+      "fact_id": "MODEL-012",
+      "statement": "DeepSeek-R1-Distill-Qwen-7B 当前仓库许可证为 MIT；其上游 Qwen2.5 原许可证为 Apache-2.0，两者须分别列示。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "YAML license: mit；§7 License 的 MIT 与上游 Qwen2.5 Apache-2.0 说明"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/LICENSE", "locator": "MIT License 完整文本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "scope": "不是“MIT 随基座协议”；业务使用仍须审查完整许可与上游条款。",
+      "source_disposition": "纠正 R3 的衍生许可表述。"
+    },
+    {
+      "fact_id": "MODEL-013",
+      "statement": "DeepSeek 官方说明 R1-Distill-Qwen-7B 蒸馏使用约 800k 条样本；该数量是官方训练说明，不是本仓库自带数据资产。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "§7 License 的上游说明：finetuned with 800k samples curated with DeepSeek-R1"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+      "scope": "不推出本地可复现数据、训练成本或效果。",
+      "source_disposition": "作为官方背景吸收，不写成项目实测。"
+    },
+    {
+      "fact_id": "MODEL-014",
+      "statement": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B 是基于 Qwen2.5-14B 的 Dense 蒸馏模型，不是 R1 671B 本体。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "Introduction 的 six dense models、Distillation、DeepSeek-R1-Distill Models 表的 Qwen2.5-14B 基座及 671B 本体区分"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "仅该精确仓库与 revision。",
+      "source_disposition": "按具体蒸馏型号纠正旧表。"
+    },
+    {
+      "fact_id": "MODEL-015",
+      "statement": "DeepSeek-R1-Distill-Qwen-14B 只保留官方标称 14B，不把约 15B 写成精确总参数。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "模型卡 Distill 模型表的 14B 标称"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "标称参数不用于精确显存承诺。",
+      "source_disposition": "删除旧稿约 15B 精确化表述。"
+    },
+    {
+      "fact_id": "MODEL-016",
+      "statement": "DeepSeek-R1-Distill-Qwen-14B 固定 config.max_position_embeddings=131072，但不得据此称模型卡原生 128K。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/config.json", "locator": "max_position_embeddings=131072"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "固定模型卡未提供原生 128K 声明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "字段值与原生能力分开表述。",
+      "source_disposition": "纠正旧表上下文口径。"
+    },
+    {
+      "fact_id": "MODEL-017",
+      "statement": "DeepSeek-R1-Distill-Qwen-14B 当前仓库许可证为 MIT，上游 Qwen2.5 原许可证为 Apache-2.0。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "YAML license: mit；§7 License 的 MIT 与上游 Qwen2.5 Apache-2.0 说明"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/LICENSE", "locator": "MIT License 完整文本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "两个许可层次不得合并成“随基座协议”。",
+      "source_disposition": "纠正 R3 许可说明。"
+    },
+    {
+      "fact_id": "MODEL-018",
+      "statement": "Qwen/Qwen2.5-3B-Instruct 是指令微调 Dense decoder-only 因果语言模型。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/README.md", "locator": "Model Overview > Type: Causal Language Models、Training Stage: Pretraining & Post-training"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/config.json", "locator": "architectures=[Qwen2ForCausalLM]"},
+        {"url": "https://qwenlm.github.io/blog/qwen2.5/", "locator": "Introduction：All open-weight models are dense, decoder-only language models；尺寸列表含 Qwen2.5 3B（发布博客未固定 revision）"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "模型aa8e72537993ba99e69dfaafa59ed015b17504d1；Qwen2.5发布博客未固定",
+      "scope": "仅该 3B Instruct 仓库，不与其他 Qwen2.5 尺寸混用。",
+      "source_disposition": "按精确型号吸收，删除系列推断。"
+    },
+    {
+      "fact_id": "MODEL-019",
+      "statement": "Qwen2.5-3B-Instruct 官方参数为 3.09B 总参数、2.77B 非嵌入参数、36 层、16 个 Q 头、2 个 KV 头。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/README.md", "locator": "Model Overview 参数列表"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/config.json", "locator": "num_hidden_layers=36、num_attention_heads=16、num_key_value_heads=2"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "scope": "不是 Agent 官方 Qwen2.5-3B 基座仓库的替代身份声明。",
+      "source_disposition": "精确参数进入选型证据表。"
+    },
+    {
+      "fact_id": "MODEL-020",
+      "statement": "Qwen2.5-3B-Instruct 固定 config.max_position_embeddings=32768，模型卡完整上下文为 32768 tokens、生成长度为 8192 tokens。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/README.md", "locator": "Model Overview > Context Length、Generation Length"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/config.json", "locator": "max_position_embeddings=32768"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "scope": "不得套用 7B 的 131072 YaRN 口径。",
+      "source_disposition": "纠正按系列合并上下文的旧写法。"
+    },
+    {
+      "fact_id": "MODEL-021",
+      "statement": "Qwen2.5-3B-Instruct 使用 Qwen Research License，仅允许非商业研究与评估；商业使用须另行授权，绝不是 Apache-2.0。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/README.md", "locator": "YAML license: other、license_name: qwen-research 与 license_link"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE", "locator": "Qwen RESEARCH LICENSE AGREEMENT 的 research/evaluation 与 commercial use 条款"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "scope": "商业项目不能由 7B 的 Apache-2.0 推断此 3B 可用。",
+      "source_disposition": "纠正 R3 将 Qwen 系列统一标为 Apache 2.0。"
+    },
+    {
+      "fact_id": "MODEL-022",
+      "statement": "Qwen/Qwen2.5-7B-Instruct 是指令微调 Dense decoder-only 因果语言模型。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "Model Overview > Type: Causal Language Models、Training Stage: Pretraining & Post-training"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/config.json", "locator": "architectures=[Qwen2ForCausalLM]"},
+        {"url": "https://qwenlm.github.io/blog/qwen2.5/", "locator": "Introduction：All open-weight models are dense, decoder-only language models；尺寸列表含 Qwen2.5 7B（发布博客未固定 revision）"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "模型a09a35458c702b33eeacc393d103063234e8bc28；Qwen2.5发布博客未固定",
+      "scope": "仅该精确仓库与 revision；Dense/decoder-only 直接证据为未固定发布博客。",
+      "source_disposition": "按具体型号吸收。"
+    },
+    {
+      "fact_id": "MODEL-023",
+      "statement": "Qwen2.5-7B-Instruct 官方参数为 7.61B 总参数、6.53B 非嵌入参数、28 层、28 个 Q 头、4 个 KV 头。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "Model Overview 参数列表：7.61B、6.53B、28 层、28 个 Q 头、4 个 KV 头"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/config.json", "locator": "num_hidden_layers=28、num_attention_heads=28、num_key_value_heads=4"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "scope": "用于模型身份和条件化算术，不是显存实测。",
+      "source_disposition": "替换旧表粗略 7B 参数口径。"
+    },
+    {
+      "fact_id": "MODEL-024",
+      "statement": "Qwen2.5-7B-Instruct 固定 config.max_position_embeddings=32768；模型卡称完整上下文 131072、生成 8192，但超过 32768 需配置 YaRN factor=4、original_max_position_embeddings=32768，且静态 YaRN 可能影响短文本。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "Model Overview > Context Length；Processing Long Texts 的 YaRN factor=4、original_max_position_embeddings=32768 和短文本警告"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/config.json", "locator": "max_position_embeddings=32768；rope_scaling=null"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "scope": "131072 不是无条件原生上下文。",
+      "source_disposition": "纠正旧表原生长度绝对化。"
+    },
+    {
+      "fact_id": "MODEL-025",
+      "statement": "Qwen/Qwen2.5-7B-Instruct 在固定 revision 使用 Apache-2.0。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "YAML 元数据 license: apache-2.0"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/LICENSE", "locator": "Apache License, Version 2.0 完整文本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "scope": "不能反推 3B 或其他 Qwen 型号许可。",
+      "source_disposition": "保留精确型号许可，删除系列泛化。"
+    },
+    {
+      "fact_id": "MODEL-026",
+      "statement": "Qwen/Qwen2.5-VL-7B-Instruct 是 image-text-to-text 多模态模型，固定 config.architectures=[Qwen2_5_VLForConditionalGeneration]。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "YAML pipeline_tag=image-text-to-text 与 tags 中的 multimodal"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/config.json", "locator": "architectures 与 model_type=qwen2_5_vl"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "scope": "仅该多模态指令仓库。",
+      "source_disposition": "纠正 C5 的简称，绑定精确模型身份。"
+    },
+    {
+      "fact_id": "MODEL-027",
+      "statement": "Qwen2.5-VL 官方支持票据、表单和文档内容的结构化解析；对应技术报告固定为 arXiv:2502.13923v1。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "Introduction > Generating structured outputs：invoices、forms、tables"},
+        {"url": "https://arxiv.org/html/2502.13923v1", "locator": "Qwen2.5-VL 技术报告 v1 的文档解析与结构化输出说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "模型cc594898137f460bfe9f0759e9844b3ce807cfb5；论文arXiv:2502.13923v1",
+      "scope": "官方通用能力不等于自有非标票据已达到业务指标。",
+      "source_disposition": "保留能力边界，删除 C5 立竿见影承诺。"
+    },
+    {
+      "fact_id": "MODEL-028",
+      "statement": "Qwen2.5-VL-7B-Instruct 只写官方标称 7B；HF 页面约 8B 的取整展示和权重文件体量都不是精确参数或部署显存。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "Introduction：This repo contains the instruction-tuned 7B Qwen2.5-VL model"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct", "locator": "辅助导航：HF 渲染页 Safetensors Model size 的约 8B 取整展示；动态页面不是固定文件证据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "scope": "参数身份与文件大小、运行显存严格分离。",
+      "source_disposition": "删除把约 8B 或文件 GB 当精确参数/显存的旧表述。"
+    },
+    {
+      "fact_id": "MODEL-029",
+      "statement": "Qwen2.5-VL-7B-Instruct 固定 config.max_position_embeddings=128000 且 rope_scaling.type=mrope；README 却称当前 config 为 32768 并给出不推荐的 YaRN 方案，正文必须并列该冲突，不能写单一天然原生 32K 或 128K。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/config.json", "locator": "max_position_embeddings=128000；rope_scaling={type:mrope,mrope_section:[16,24,24]}"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "Processing Long Texts：current config 32768、YaRN 不推荐说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "scope": "冲突透明呈现；不得替官方消解成唯一原生长度。",
+      "source_disposition": "纠正 C5/R3 的单一上下文断言。"
+    },
+    {
+      "fact_id": "MODEL-030",
+      "statement": "Qwen2.5-VL-7B-Instruct 固定 README 元数据标注 apache-2.0；许可字段仅以该固定文件为证据，正式法律审查仍须归档实际适用的完整许可文本。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "YAML 元数据 license: apache-2.0；不以独立 VL LICENSE 作为证据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "scope": "此处是官方字段事实，不替代企业法律审查。",
+      "source_disposition": "保留许可字段并增加审查边界。"
+    },
+    {
+      "fact_id": "MODEL-031",
+      "statement": "未找到 Qwen2.5-VL-7B-Instruct 官方明确 Dense 措辞，因此既不标 Dense，也不反称 MoE。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "固定模型卡架构说明未给 Dense/MoE 分类"},
+        {"url": "https://arxiv.org/html/2502.13923v1", "locator": "技术报告 v1 未提供可据以给该仓库贴 Dense 标签的明确措辞"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "模型cc594898137f460bfe9f0759e9844b3ce807cfb5；论文arXiv:2502.13923v1",
+      "scope": "未知项保持未知，不由其他 Qwen 文本模型推断。",
+      "source_disposition": "删除旧稿对 VL 的 Dense/MoE 绝对分类。"
+    },
+    {
+      "fact_id": "MODEL-032",
+      "statement": "事实推荐表只保留七个已逐仓库核验的代表型号：Qwen3-4B、Qwen3-8B、R1-Distill-Qwen-7B、R1-Distill-Qwen-14B、Qwen2.5-3B-Instruct、Qwen2.5-7B-Instruct、Qwen2.5-VL-7B-Instruct；Qwen/Qwen2.5-3B 只作为 Agent 官方脚本事实出现，不新增推荐。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已核验",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:15-24 旧模型表；以 MODEL-001..031 的七仓库核验结果重建"},
+        {"path": "ms-swift/examples/train/agent/loss_scale/train.sh", "locator": "4：Qwen/Qwen2.5-3B 是脚本配置而非新增模型推荐"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa；七个模型 revision 见 MODEL-001..031",
+      "scope": "这是本手册证据准入范围，不是全网模型排名。",
+      "source_disposition": "删除未核表项，保留七型号白名单。"
+    },
+    {
+      "fact_id": "MODEL-033",
+      "statement": "Qwen3-4B 与 Qwen3-8B 在各自固定 config 中的 vocab_size 均为 151936；该值只属这两个仓库。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json", "locator": "vocab_size=151936"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/config.json", "locator": "vocab_size=151936"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c；Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "不可外推 Qwen3.5 或其他模型词表。",
+      "source_disposition": "以固定 config 替代旧稿无来源词表数字。"
+    },
+    {
+      "fact_id": "MODEL-043",
+      "statement": "已否定把当前官方仓库写成 Qwen3-4B-Instruct 或 Qwen3-8B-Instruct；可替代边界是精确使用 Qwen/Qwen3-4B 与 Qwen/Qwen3-8B。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen3-4B/8B 官方仓库名带 -Instruct。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "固定 URL 的 org/repo=Qwen/Qwen3-4B；README 标题 Qwen3-4B"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "固定 URL 的 org/repo=Qwen/Qwen3-8B；README 标题 Qwen3-8B"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c；Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "命令、模型卡和引用均使用精确仓库名。",
+      "source_disposition": "纠正旧稿仓库命名。"
+    },
+    {
+      "fact_id": "MODEL-044",
+      "statement": "已否定把 262K 上下文套用到本次 Qwen3-4B/8B；这两个固定模型卡的原生值为 32768，YaRN 扩展值为 131072。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen3/Qwen3.5 系列最高 262K，因此当前 4B/8B 可用原生 262K。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/README.md", "locator": "Model Overview > Context Length=32768 natively and 131072 with YaRN"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "Model Overview > Context Length=32768 natively and 131072 with YaRN"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c；Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "系列或其他型号的长度不得跨仓库继承。",
+      "source_disposition": "删除 R3 262K 系列泛化。"
+    },
+    {
+      "fact_id": "MODEL-045",
+      "statement": "已否定由 Qwen3 发布博客的 128K 表述直接推出当前模型卡原生 128K；当前 4B/8B 模型卡明确区分原生 32768 与 YaRN 131072。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "发布博客提到 128K，所以当前模型原生 128K。",
+      "sources": [
+        {"url": "https://qwenlm.github.io/blog/qwen3/", "locator": "Dense 模型发布说明中的长上下文概述"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/README.md", "locator": "Model Overview 与 Processing Long Texts 的当前仓库精确口径"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218；博客未固定",
+      "scope": "发布概述不能覆盖具体模型卡。",
+      "source_disposition": "纠正旧稿以博客替代模型卡。"
+    },
+    {
+      "fact_id": "MODEL-046",
+      "statement": "已否定“Qwen2.5-7B-Instruct 无条件原生 131072”；可替代边界是 config 32768，超过该长度需模型卡指定 YaRN 配置并注意短文本影响。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen2.5-7B-Instruct 原生 131072，无需额外条件。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "Model Overview 与 Processing Long Texts 的 factor=4、original_max_position_embeddings=32768 和短文本警告"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/config.json", "locator": "max_position_embeddings=32768；rope_scaling=null"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "scope": "仅该固定仓库。",
+      "source_disposition": "纠正 R3 上下文表。"
+    },
+    {
+      "fact_id": "MODEL-047",
+      "statement": "已否定由 Qwen2.5-7B 的 Apache-2.0 推断 Qwen2.5-3B-Instruct 同许可；3B 固定仓库是 Qwen Research License，商业使用须另行授权。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen2.5 同系列都是 Apache-2.0。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/README.md", "locator": "YAML license_name: qwen-research 与 license_link"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/raw/aa8e72537993ba99e69dfaafa59ed015b17504d1/LICENSE", "locator": "Qwen RESEARCH LICENSE AGREEMENT 的商业使用限制"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/raw/a09a35458c702b33eeacc393d103063234e8bc28/README.md", "locator": "YAML license: apache-2.0，作为对照而非推断依据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "3B@aa8e72537993ba99e69dfaafa59ed015b17504d1；7B@a09a35458c702b33eeacc393d103063234e8bc28",
+      "scope": "许可证逐仓库判断。",
+      "source_disposition": "纠正 R3 系列许可合并。"
+    },
+    {
+      "fact_id": "MODEL-048",
+      "statement": "已否定“DeepSeek 蒸馏版 MIT 随基座协议”；可替代口径是当前蒸馏仓库 MIT、上游 Qwen2.5 原许可 Apache-2.0，分别审查。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "MIT（蒸馏版随基座协议）。",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "License 段与上游许可说明"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "License 段与上游许可说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "7B@916b56a44061fd5cd7d6a8fb632557ed4f724f60；14B@1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "当前仓库许可与上游许可不互相替代。",
+      "source_disposition": "纠正 R3 许可短语。"
+    },
+    {
+      "fact_id": "MODEL-049",
+      "statement": "已否定把 DeepSeek-R1-Distill-Qwen-7B/14B 的 config.max_position_embeddings=131072 改称为模型卡原生 128K；正文只能报告 config 字段并注明模型卡未作该原生声明。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "DeepSeek config 131072 等于模型卡原生 128K。",
+      "sources": [
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/config.json", "locator": "7B max_position_embeddings=131072"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B/raw/916b56a44061fd5cd7d6a8fb632557ed4f724f60/README.md", "locator": "7B 固定模型卡未提供原生 128K 声明"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/config.json", "locator": "14B max_position_embeddings=131072"},
+        {"url": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B/raw/1df8507178afcc1bef68cd8c393f61a886323761/README.md", "locator": "14B 固定模型卡未提供原生 128K 声明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "7B@916b56a44061fd5cd7d6a8fb632557ed4f724f60；14B@1df8507178afcc1bef68cd8c393f61a886323761",
+      "scope": "字段事实与能力宣传不可互换。",
+      "source_disposition": "纠正旧表上下文口径。"
+    },
+    {
+      "fact_id": "MODEL-050",
+      "statement": "已否定给 Qwen2.5-VL-7B-Instruct 写唯一原生 32K 或 128K；固定 config 与 README 相互冲突，必须并列呈现并保留 YaRN 不推荐说明。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "VL 上下文可以无条件下结论为原生 32K 或原生 128K。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/config.json", "locator": "max_position_embeddings=128000、mrope"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "Processing Long Texts 的 32768 与不推荐 YaRN 说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "cc594898137f460bfe9f0759e9844b3ce807cfb5",
+      "scope": "冲突未由官方解释前不得擅自统一。",
+      "source_disposition": "纠正 C5 上下文绝对表述。"
+    },
+    {
+      "fact_id": "MODEL-051",
+      "statement": "已否定把 Qwen2.5-VL-7B-Instruct 绝对标为 Dense 或反称 MoE；官方资料未给可支撑该分类的明确措辞。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "该 VL 型号已由官方明确标为 Dense（或 MoE）。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "模型卡架构说明无 Dense/MoE 分类"},
+        {"url": "https://arxiv.org/html/2502.13923v1", "locator": "技术报告 v1 架构说明的分类边界"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "模型cc594898137f460bfe9f0759e9844b3ce807cfb5；论文arXiv:2502.13923v1",
+      "scope": "未知不补猜。",
+      "source_disposition": "删除旧稿未经证实的架构标签。"
+    },
+    {
+      "fact_id": "MODEL-052",
+      "statement": "已否定修改模型、数据、rank、max_length 或其他配置后的业务命令继续继承官方 20GB/22GB 标注；这些数字只属官方脚本的完整配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已否定",
+      "negated_claim": "场景改写命令仍可直接引用原官方脚本显存。",
+      "sources": [
+        {"path": "ms-swift/examples/train/lora_sft.sh", "locator": "1-23：Qwen2.5-7B-Instruct、LoRA、max_length=2048 的 22GB 完整配置"},
+        {"path": "ms-swift/docs/source/BestPractices/Qwen3-Best-Practice.md", "locator": "130-167：Qwen3-8B、LoRA、max_length=2048 的 22GB 完整配置"},
+        {"path": "ms-swift/examples/train/agent/loss_scale/train.sh", "locator": "1-26：Qwen2.5-3B、Hermes、LoRA、2048 的 20GB 配置"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "任一配置变化都需重新估算并在目标机实测。",
+      "source_disposition": "纠正 C0-C5 场景命令显存继承。"
+    },
+    {
+      "fact_id": "MODEL-053",
+      "statement": "已否定 C0 将 Qwen3-4B/8B 统一写为约 22GB；官方 22GB 只对应 Qwen3-8B 最佳实践的特定 LoRA/2048 配置，未覆盖 Qwen3-4B 或所有业务配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已否定",
+      "negated_claim": "C0 场景地图中 Qwen3-4B/8B 统一约 22GB。",
+      "sources": [
+        {"path": "微调场景案例集/00--总索引--场景地图与决策链.md", "locator": "15-19：旧场景地图的统一显存列"},
+        {"path": "ms-swift/docs/source/BestPractices/Qwen3-Best-Practice.md", "locator": "130-167：唯一对应的 Qwen3-8B 官方配置"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa；Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "不作跨模型、跨序列或跨 batch 的显存承诺。",
+      "source_disposition": "删除 C0 统一数字，保留配置级来源。"
+    },
+    {
+      "fact_id": "MODEL-054",
+      "statement": "已否定自有 VL rank=16 票据命令继承官方 OCR 脚本 20GB；官方 20GB 对应 rank=8、特定 OCR 数据、MAX_PIXELS=1003520、max_length=4096 等完整配置。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【本机源码事实】",
+      "status": "已否定",
+      "negated_claim": "自有非标票据 LoRA rank16 也约 20GB。",
+      "sources": [
+        {"path": "ms-swift/examples/train/multimodal/ocr.sh", "locator": "1-25：20GB 注释及 rank8、OCR、4096、冻结配置"},
+        {"path": "ms-swift/examples/train/multimodal/lora_llm_full_vit/sft.sh", "locator": "1-31：另一个 rank16 配置实际标注 4×22GiB、8192，且不是控制变量实验"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "不同脚本不可当作只改 rank 的显存对照。",
+      "source_disposition": "删除 C5 自有命令的 20GB 承诺。"
+    },
+    {
+      "fact_id": "MODEL-055",
+      "statement": "已否定“QLoRA GRPO 四卡是最低门槛”；官方 qlora.sh 只是一个 4 GPU 示例配置，没有最低资源证明，也没有显存注释。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【本机源码事实】",
+      "status": "已否定",
+      "negated_claim": "QLoRA 版 4 卡起步/四卡是最低配置。",
+      "sources": [
+        {"path": "ms-swift/examples/train/grpo/internal/qlora.sh", "locator": "5-49：4 GPU、Qwen2.5-3B-Instruct、GRPO、colocate 等示例；无显存或最低配置声明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "资源下限需按目标模型、rollout、序列与框架实测。",
+      "source_disposition": "纠正 C0/C4 的四卡门槛表述。"
+    },
+    {
+      "fact_id": "MODEL-056",
+      "statement": "已否定“单卡 24GB 可跑任意 7B”；模型、精度、上下文、batch、优化器、量化与框架均改变资源需求，本机无支持该普遍命题的日志。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "单卡 24GB 可跑任意 7B。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "121-132：旧固定显存选型表；无目标机日志"},
+        {"path": "C:/ProgramData/miniconda3/python.exe", "locator": "实际以 PYTHONIOENCODING=utf-8 /c/ProgramData/miniconda3/python.exe -c \"import torch; print('torch.__version__ =', torch.__version__); print('torch.version.cuda =', torch.version.cuda); print('torch.cuda.is_available() =', torch.cuda.is_available()); print('torch.cuda.device_count() =', torch.cuda.device_count())\" 查询 → 2.11.0+cpu、None、False、0；仅为当前环境查询实测，无训练或推理日志"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/torch/version.py", "locator": "4-7：本机 torch=2.11.0+cpu、cuda=None"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/torch/cuda/__init__.py", "locator": "is_available/device_count API；2026-12-07 本机调用为 False/0，无训练或推理日志"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（旧稿断言审查）；本机 torch==2.11.0+cpu",
+      "scope": "只能逐配置测量，不能按标称 7B 泛化。",
+      "source_disposition": "删除普适承诺。"
+    },
+    {
+      "fact_id": "MODEL-057",
+      "statement": "已否定把 12/24/48/80GB 与固定模型尺寸一一对应的无条件尺寸表；没有跨架构和训练配置的通用证据，相关表格不进入事实层。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "12/24/48/80GB 固定显存尺寸表可直接决定能训/能跑哪个模型。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:121-135 固定 GPU 显存与模型尺寸表"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（旧稿教学表，无实测 revision）",
+      "scope": "如讲估算方法须标教学模拟，不作选型承诺。",
+      "source_disposition": "删除固定尺寸表，链接 MEM-001..008 的配置级证据。"
+    },
+    {
+      "fact_id": "MODEL-058",
+      "statement": "已否定 Qwen3-8B KV 的旧值 147KiB/token 与 4096 tokens=590MiB；按 BF16 2 字节计算，2×36×8×128×2=147456 bytes=144KiB/token，4096 tokens=576MiB。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen3-8B KV=147KiB/token，4096 tokens=590MiB。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/config.json", "locator": "36 层、8 KV 头、head_dim=128；K/V 两份与 BF16 2 字节代入 KV 算术"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "scope": "仅 KV 张量理论算术，不含缓存对齐、框架元数据、激活或其他显存。",
+      "source_disposition": "纠正旧演算，禁止把修正值冒充实测。"
+    },
+    {
+      "fact_id": "MODEL-059",
+      "statement": "已否定把 40GB 显存推出理论并发 27、量化并发 47 作为部署事实；本机无目标服务、模型权重或压测日志，实际并发必须由目标机 KV、运行时开销与延迟门禁共同测量。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "40GB 理论并发 27、量化后并发 47。",
+      "sources": [
+        {"path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md", "locator": "385：40GB 与理论并发 27 的教学演算，无本机日志"},
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "458-459：94/375 与理论并发 27/47 的教学表，无部署日志"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（教学演算，无部署版本与日志）",
+      "scope": "不作为容量承诺；目标机压测才可填实测值。",
+      "source_disposition": "删除旧数字，保留需实测的容量方法。"
+    },
+    {
+      "fact_id": "MODEL-060",
+      "statement": "已否定把 94、30–55、375、107、250 tok/s 及实际 3–6 折作为本机或通用性能事实；没有对应硬件、引擎、请求分布和日志。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "94/30–55/375/107/250 tok/s 与 3–6 折是已验证部署吞吐。",
+      "sources": [
+        {"path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md", "locator": "387-389：94、30~55 tok/s、3~6 折和 TTFT 1.3s 教学粗估，无本机日志"},
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "458-463：94/375 tok/s 与 3~6 折教学表"},
+        {"path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md", "locator": "424：250 tok/s 与 3~6 折教学粗估"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "384：107 tok/s 与 3~6 折教学粗估"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（无部署版本与性能日志）",
+      "scope": "这些值若用于说明公式只能标教学模拟，正文事实层不保留。",
+      "source_disposition": "删除性能事实口吻，保留目标机测量要求。"
+    },
+    {
+      "fact_id": "MODEL-061",
+      "statement": "已否定把 TTFT=1.3s、饱和并发 16、容量并发 8 写成通用或本机结果；无真实服务日志，这些档位不能进入发布容量承诺。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "TTFT 1.3s、饱和点 16、容量并发 8 已验证。",
+      "sources": [
+        {"path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md", "locator": "381、389：饱和点 16、容量并发 8 与 TTFT 1.3s 教学示例，无本机日志"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "382：饱和点 16 与容量并发 8 示例；对应吞吐表无本机日志"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（教学示例，无服务版本与日志）",
+      "scope": "只能由同版本目标机、固定请求集和延迟 SLO 压测获得。",
+      "source_disposition": "删除实测口吻，保留压测方法。"
+    },
+    {
+      "fact_id": "MODEL-062",
+      "statement": "已否定把 7B/8B/3B 权重粗估与 1500GB/s 带宽代入结果称为具体部署性能；它们至多是教学算术，不包含 KV、激活、缓存、批处理、通信和引擎效率。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【教学模拟】",
+      "status": "已否定",
+      "negated_claim": "参数量×精度和 1500GB/s 可直接给出某部署的实际吞吐与显存。",
+      "sources": [
+        {"path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md", "locator": "424：3B 权重、1500GB/s、250 tok/s 教学粗估"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "384：7B 权重、1500GB/s、107 tok/s 教学粗估"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（教学公式，无实测部署 revision）",
+      "scope": "可演示量纲，不得作为容量、性能或许可事实。",
+      "source_disposition": "删除部署结论，仅允许显式教学演算。"
+    },
+    {
+      "fact_id": "MODEL-063",
+      "statement": "已否定未核型号的“gpt-oss 可在消费级部署”事实表述；本次没有逐精确仓库核验其权重、量化、上下文与目标硬件，不进入推荐表。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "gpt-oss 消费级部署已核实。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:15-24 未逐型号核验的模型表"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（未核精确型号）",
+      "scope": "不以系列名称推断可部署性、许可、上下文或参数。",
+      "source_disposition": "删除未核推荐，不保留旧数字。"
+    },
+    {
+      "fact_id": "MODEL-064",
+      "statement": "已否定“判别模型快 1–2 个数量级”和“私有化成本下降一个数量级”作为已验证结论；缺少同任务、同质量、同硬件的成本延迟对照。",
+      "target_anchor": "ch-10",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "小判别模型普遍快 1–2 个数量级，蒸馏替代使成本下降一个数量级。",
+      "sources": [
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "29、308、497：成本下降一个数量级旧表述；无对照日志"},
+        {"path": "哪些模型可以用来做微调？.md", "locator": "24：判别模型吞吐高 1–2 个数量级旧表述；无同任务实测证据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（无对照实验版本与日志）",
+      "scope": "只能改为待业务基准验证的假设。",
+      "source_disposition": "删除数量级承诺，保留成本对比实验项。"
+    },
+    {
+      "fact_id": "MODEL-065",
+      "statement": "已否定把 R1-Distill-32B、Gemma4、Ministral3、Devstral、Phi4-mini、gpt-oss、Llama、ModernBERT 等未逐精确型号核验的表项留在事实推荐表；不得以系列推断许可证、上下文或参数。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "旧稿其他模型系列表可直接作为精确选型事实。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:15-24 与 136-158 的未核模型/系列表"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "未固定（这些条目未核精确模型 commit）",
+      "scope": "未来逐仓库核验后方可新增独立事实 ID。",
+      "source_disposition": "删除未核表项，不留“待核验”正文占位。"
+    },
+    {
+      "fact_id": "MODEL-066",
+      "statement": "已否定“Qwen3.5 词表 24.8 万”的无精确仓库证据写法；Qwen3-4B/8B 的 vocab_size=151936 也不能反推 Qwen3.5。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "Qwen3.5 词表为 24.8 万，且可由 Qwen3-4B/8B 推出。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen3-4B/raw/1cfa9a7208912126459214e8b04321603b3df60c/config.json", "locator": "vocab_size=151936，仅属 Qwen3-4B"},
+        {"url": "https://huggingface.co/Qwen/Qwen3-8B/raw/b968826d9c46dd6066d109eabc6255188de91218/config.json", "locator": "vocab_size=151936，仅属 Qwen3-8B"},
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:30-38 的旧词表断言无精确 Qwen3.5 仓库证据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c；Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218；Qwen3.5未固定",
+      "scope": "未核 Qwen3.5 数字删除，不保留待核验占位。",
+      "source_disposition": "删除旧词表数字，保留两个固定 config 事实。"
+    },
+    {
+      "fact_id": "MODEL-067",
+      "statement": "已否定把 HF 权重文件大小、Model size 约整参数或标称 B 数直接等同于训练/推理显存；显存还取决于精度、KV、激活、优化器、batch、序列、并行和运行时。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "HF 文件 GB 或约 7B/8B 参数展示就是部署显存。",
+      "sources": [
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct/raw/cc594898137f460bfe9f0759e9844b3ce807cfb5/README.md", "locator": "Introduction 的官方标称 instruction-tuned 7B"},
+        {"url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct", "locator": "辅助导航：HF 渲染页约 8B Model size 是另一展示口径；动态页面不是固定文件证据"},
+        {"path": "ms-swift/examples/train/lora_sft.sh", "locator": "1-23：显存注释绑定完整训练配置而非文件大小"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "VL@cc594898137f460bfe9f0759e9844b3ce807cfb5；ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "文件体量可作存储线索，不能作运行显存承诺。",
+      "source_disposition": "纠正旧稿参数/文件/显存混用。"
+    },
+    {
+      "fact_id": "ALG-001",
+      "statement": "LoRA 在推理/训练计算中冻结预训练权重 W0，以低秩增量 BA 表示更新，训练只优化 A、B 而非 W0。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2106.09685v2", "locator": "§4.1 式(3)：h=(W0+ΔW)x=W0x+BAx，W0 冻结"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2106.09685v2",
+      "scope": "描述 LoRA 参数化，不承诺任意任务效果或知识/行为隔离。",
+      "source_disposition": "吸收 R1/R2 概念并删除绝对能力边界。"
+    },
+    {
+      "fact_id": "ALG-002",
+      "statement": "LoRA 原论文以随机高斯初始化 A、以零初始化 B，并用 alpha/r 缩放 BA，因此训练开始时增量为零。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2106.09685v2", "locator": "§4.1：A 的高斯初始化、B 的零初始化与 alpha/r 缩放"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2106.09685v2",
+      "scope": "具体框架可能有其他 LoRA 变体，不能混为同一默认。",
+      "source_disposition": "补充旧稿缺失的初始化与缩放定义。"
+    },
+    {
+      "fact_id": "ALG-003",
+      "statement": "显式将 BA 合并进对应 W0 后，相对相同全参架构不存在独立 LoRA 分支的额外推理延迟；该命题不等于合并过程零成本，也不等于量化后无损。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2106.09685v2", "locator": "§4.1 no additional inference latency 的显式合并条件；§4.2 部署讨论"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2106.09685v2",
+      "scope": "只比较合并后的对应架构；合并、导出、量化及服务开销另行评估。",
+      "source_disposition": "纠正旧稿“合并后零额外开销”的扩大解释。"
+    },
+    {
+      "fact_id": "ALG-004",
+      "statement": "已否定“合并后零开销/任意模型都可合并”；可替代边界是仅对兼容基座和对应 LoRA 增量执行显式合并，多 adapter 动态切换与预先合并存在部署权衡，量化仍须回归。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "LoRA 合并后零开销，任意模型均可直接合并且量化无损。",
+      "sources": [
+        {"url": "https://arxiv.org/html/2106.09685v2", "locator": "§4.1 合并前提；§4.2 多 adapter 与合并的部署权衡"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2106.09685v2",
+      "scope": "兼容性、导出时间和量化精度不属于无额外分支延迟命题。",
+      "source_disposition": "纠正 C1/C3/C5 的零开销和任意合并表述。"
+    },
+    {
+      "fact_id": "ALG-005",
+      "statement": "已否定“LoRA 只改行为、完全不改知识”；LoRA 只是低秩参数更新机制，论文没有建立知识与行为的严格隔离，持续预训练同样不保证只改变知识。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "LoRA 改的是怎么答，完全不改知道什么。",
+      "sources": [
+        {"url": "https://arxiv.org/html/2106.09685v2", "locator": "§4.1 仅定义低秩参数化，未定义知识/行为严格边界"},
+        {"url": "https://arxiv.org/html/2004.10964v3", "locator": "DAPT/TAPT 训练目标与实验：持续训练影响不能简化成只写知识"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2106.09685v2；arXiv:2004.10964v3",
+      "scope": "知识与行为可作工程根因启发式，不是参数更新的严格能力定理。",
+      "source_disposition": "纠正 R1/R2/C0 的绝对分工口号。"
+    },
+    {
+      "fact_id": "ALG-006",
+      "statement": "QLoRA 冻结 4bit 量化的预训练基座，通过反量化参与计算，并把梯度只传到 LoRA 参数。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.14314v1", "locator": "§3 QLoRA 定义：冻结 4bit 基座、LoRA 梯度更新"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.14314v1",
+      "scope": "不表示全部训练状态均为 4bit，也不保证任意硬件可运行。",
+      "source_disposition": "吸收并限定旧稿 QLoRA 省显存表述。"
+    },
+    {
+      "fact_id": "ALG-007",
+      "statement": "NF4 是面向近似正态分布权重的 4bit 正态分位数存储格式；QLoRA 通常以 NF4 存储基座并在计算时反量化为 BF16。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.14314v1", "locator": "§3 与 §5.1：NF4 分位数定义、正态性假设及 BF16 计算"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.14314v1",
+      "scope": "存储 dtype 与计算 dtype 分列，不声称所有后端都固定 BF16。",
+      "source_disposition": "纠正旧稿把 4bit 存储等同全程 4bit 计算。"
+    },
+    {
+      "fact_id": "ALG-008",
+      "statement": "QLoRA 双量化把第一级 FP32 量化常数再量化为 FP8，并保留第二级 FP32 scale；论文设置第一级 block=64、第二级 block=256，将平均开销由约 0.5 降至 0.127 bit/param。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.14314v1", "locator": "§3 Double Quantization 与 §5.1：FP32→FP8、第二级 FP32、block 64/256、0.5→0.127"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.14314v1",
+      "scope": "这些数字是论文量化方案，不是本机显存实测。",
+      "source_disposition": "补充精确定义，删除含混双量化说明。"
+    },
+    {
+      "fact_id": "ALG-009",
+      "statement": "QLoRA paged optimizer 使用 NVIDIA unified memory 在 GPU 内存峰值时转移 optimizer 状态，以缓解 OOM；论文不保证训练因此更快。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.14314v1", "locator": "§3 Paged Optimizers：unified memory 与 optimizer 峰值处理"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.14314v1",
+      "scope": "是峰值内存机制，不是吞吐提升承诺。",
+      "source_disposition": "纠正旧稿将分页优化器写成加速手段。"
+    },
+    {
+      "fact_id": "ALG-010",
+      "statement": "loss mask 应由数据形态和训练任务决定，不能从 QLoRA 推出“永远只训练最后答案”；固定 ms-swift 的 default 策略也是对 assistant responses 计 loss，而非只取最终答案。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.14314v1", "locator": "§3 QLoRA 定义未规定只训练最后答案"},
+        {"path": "ms-swift/swift/loss_scale/base.py", "locator": "28-39、121-138：default=Only compute loss on assistant responses"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.14314v1；ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "多轮、工具调用、语言建模与 prompt-completion 数据分别核验 mask。",
+      "source_disposition": "纠正旧稿统一的最后答案 mask 口径。"
+    },
+    {
+      "fact_id": "ALG-011",
+      "statement": "InstructGPT 的 SFT 步骤使用人工标注者在目标 prompt 分布上的 demonstrations，以监督学习微调预训练 GPT-3。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2203.02155v1", "locator": "§3.1 Step 1：Collect demonstration data, and train a supervised policy"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2203.02155v1",
+      "scope": "这是 InstructGPT 流程中的 SFT 定义，不等同所有后训练路线。",
+      "source_disposition": "为旧稿 SFT 定义补论文出处。"
+    },
+    {
+      "fact_id": "ALG-012",
+      "statement": "DAPT/TAPT 的 CPT 延续原语言模型目标：RoBERTa 示例为 MLM，自回归模型对应 next-token prediction；该训练不保证只改变知识而不改变其他行为。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2004.10964v3", "locator": "§2 DAPT/TAPT 方法与 MLM 目标；跨任务实验显示影响不限于知识注入"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2004.10964v3",
+      "scope": "CPT 目标取决于基座原 LM 目标，不把 MLM 套到所有模型。",
+      "source_disposition": "纠正旧稿 CPT/DAPT 只灌知识的绝对口径。"
+    },
+    {
+      "fact_id": "ALG-013",
+      "statement": "RFT 的基本流程是从固定 SFT 策略采样、按正确性过滤、去重，再用筛得样本继续 SFT。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2308.01825v2", "locator": "§3.3 与 Table 1：Rejection sampling Fine-Tuning 流程"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2308.01825v2",
+      "scope": "固定 SFT 采样再训练是离线 RFT 口径。",
+      "source_disposition": "为旧稿 RFT 路线补充可核验定义。"
+    },
+    {
+      "fact_id": "ALG-014",
+      "statement": "online RFT 是论文另列的变体；RFT 不保证必然提升、样本多样性或低成本，效果取决于采样、过滤、去重和数据覆盖。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2308.01825v2", "locator": "§3.3/Table 1 的 offline 与 online 变体及实验边界"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2308.01825v2",
+      "scope": "不得从算法存在推出业务必然收益。",
+      "source_disposition": "删除旧稿 RFT 必然改善与低成本承诺。"
+    },
+    {
+      "fact_id": "ALG-015",
+      "statement": "DPO 在离线 chosen/rejected 偏好数据上优化相对参考模型的 log-ratio logistic loss，不需要训练时执行 SQL 或运行在线判题器。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.18290v3", "locator": "§4 式(7)：chosen/rejected、策略与参考策略 log-ratio 的 logistic loss"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.18290v3",
+      "scope": "偏好对可预先构造，DPO 本身不是在线 RLVR。",
+      "source_disposition": "纠正 C4“有判题器所以不能 DPO”。"
+    },
+    {
+      "fact_id": "ALG-016",
+      "statement": "一种可采用的工程路线是先用程序判题器离线筛选候选并构造 chosen/rejected，再验证偏好对与判题语义后交给 DPO；DPO 论文只支撑静态离线偏好损失形式，Test-suite 论文只支撑执行判题的语义等价边界，两篇论文都没有直接提出或验证这条 Text2SQL 数据构造路线。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【工程建议】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2305.18290v3", "locator": "§4 式(7)：仅作为静态离线 chosen/rejected 偏好输入与损失形式的边界证据"},
+        {"url": "https://arxiv.org/html/2010.02840v1", "locator": "§1/2/6：仅作为执行判题、denotation 等价与 test-suite 近似边界的证据"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2305.18290v3；arXiv:2010.02840v1；工程路线未固定",
+      "scope": "这是候选工程路线而非论文直接结论或已实测收益；须验证判题覆盖、行序/浮点/NULL/数据库状态/等价 SQL 等语义以及 chosen 确实优于 rejected，再决定是否用于 DPO，不与在线 RLVR 混写。",
+      "source_disposition": "替代 C4 的 GRPO/DPO 二选一绝对结论，同时收窄论文对工程路线的支撑范围。"
+    },
+    {
+      "fact_id": "ALG-017",
+      "statement": "GRPO 对每个问题采样 G 个输出，使用 ratio 裁剪、组内及 token 级聚合，并将 KL 项直接写入优化目标。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2402.03300v3", "locator": "§4.1 与附录 A：GRPO 目标、ratio clipping、组/token 聚合和 KL 项"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2402.03300v3",
+      "scope": "KL 在目标中，不应误写成另有独立 PPO value loss。",
+      "source_disposition": "纠正旧稿 GRPO 公式和 KL 位置。"
+    },
+    {
+      "fact_id": "ALG-018",
+      "statement": "DeepSeekMath 的 outcome supervision GRPO 组内优势为 A_i=(r_i-mean(r))/std(r)，即用组内奖励均值和标准差归一化。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2402.03300v3", "locator": "§4.1 outcome supervision 的组内优势公式"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2402.03300v3",
+      "scope": "具体实现可能选择不归一化或采用变体，须另标配置。",
+      "source_disposition": "为旧稿组内基线补精确公式。"
+    },
+    {
+      "fact_id": "ALG-019",
+      "statement": "GRPO 无需 learned critic/value model；其定义也不要求 reward 必须可程序验证，verifiable reward 是某些应用奖励来源而非 GRPO 必要条件。",
+      "target_anchor": "ch-02",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2402.03300v3", "locator": "§4.1：以组内基线替代 critic；§5.2 与附录 A 的奖励和目标设置"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2402.03300v3",
+      "scope": "RFT 正确性目标或 DPO 规则偏好对可来自判题器，但不改变算法定义。",
+      "source_disposition": "纠正旧稿把 GRPO 与 RLVR 划等号。"
+    },
+    {
+      "fact_id": "ALG-020",
+      "statement": "Tülu 3 的 RLVR 使用 verifier 奖励并带 KL 约束，具体优化算法是 PPO；RLVR 不是 GRPO 的同义词。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2411.15124v5", "locator": "§6 Reinforcement Learning with Verifiable Rewards：verifier、KL 与 PPO"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2411.15124v5",
+      "scope": "RLVR 描述奖励可验证性，PPO/GRPO 是不同优化选择。",
+      "source_disposition": "纠正 C4 将 RLVR 直接等同 GRPO。"
+    },
+    {
+      "fact_id": "ALG-021",
+      "statement": "verifier 与 RLVR 仍有过优化和 reward hacking 风险；Tülu 3 讨论 verifier/overoptimization，DeepSeek-R1 附录 B.5 给出 reward hacking 边界。",
+      "target_anchor": "ch-06",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/2411.15124v5", "locator": "§6 verifier 可靠性、overoptimization 与评测讨论"},
+        {"url": "https://arxiv.org/html/2501.12948v2", "locator": "附录 B.5 reward hacking 讨论"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2411.15124v5；arXiv:2501.12948v2",
+      "scope": "奖励曲线不能替代独立业务评测与 badcase 回归。",
+      "source_disposition": "纠正旧稿可验证即无噪声/无风险的暗示。"
+    },
+    {
+      "fact_id": "ALG-022",
+      "statement": "Spider 论文指出 execution accuracy 可能产生 false positive；arXiv:1809.08887v5 当前版本不提供 EA 结果，因此不得把 EA 冒充该版本实验主指标。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已核验",
+      "sources": [
+        {"url": "https://arxiv.org/html/1809.08887v5", "locator": "§6：execution accuracy false positive 与本版本不提供 EA 的说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:1809.08887v5",
+      "scope": "区分组件匹配、执行匹配和真实语义等价。",
+      "source_disposition": "纠正 C4 只凭执行结果判定语义正确。"
+    },
+    {
+      "fact_id": "ALG-023",
+      "statement": "已否定“程序无噪声”和“单库执行匹配=语义等价”；Test-suite 定义要求在所有相关数据库上 denotation 一致，单库匹配过松，多库 test suite 只是近似而非形式证明。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【官方/论文事实】",
+      "status": "已否定",
+      "negated_claim": "每条 SQL 样本都能由程序无噪声判定；执行结果相同就是语义等价。",
+      "sources": [
+        {"url": "https://arxiv.org/html/2010.02840v1", "locator": "§1/2/6：semantic equivalence、single database too loose、test suite approximation"},
+        {"url": "https://arxiv.org/html/1809.08887v5", "locator": "§6 execution accuracy false positive"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2010.02840v1；arXiv:1809.08887v5",
+      "scope": "生产判题还须处理行序、浮点、NULL、数据库状态、超时与奖励捷径。",
+      "source_disposition": "纠正 C4 无噪声和执行等价绝对表述。"
+    },
+    {
+      "fact_id": "ALG-024",
+      "statement": "固定 ms-swift 中，二值 loss_scale 的 0 权重转为 labels=-100，非二值保留逐 token scale；hermes 的 tool_call 段权重为 2，react.json 最后键准确为 Observation:=[2.0,0.0]。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/template/base.py", "locator": "1260-1285：_encode_context_list 对 loss_weight<=0 写 labels=-100；非二值逐 token extend(loss_weight)，二值最终 loss_scale=None"},
+        {"path": "ms-swift/swift/loss_scale/base.py", "locator": "12-49、66-138、141-150、181-205：LossScale 生成 context/weight 及 is_binary_loss_scale 判定，不独自承担编码命题"},
+        {"path": "ms-swift/swift/loss_scale/config/hermes.json", "locator": "2：<tool_call>.+?</tool_call>=[2.0]"},
+        {"path": "ms-swift/swift/loss_scale/config/react.json", "locator": "2-6：Action/Thought/Final Answer 及 Observation:=[2.0,0.0]"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "这是固定提交静态源码事实，不表示训练已运行或换模型无需验证。",
+      "source_disposition": "纠正 C2 loss_scale 符号、权重与自动化绝对表述。"
+    },
+    {
+      "fact_id": "ALG-025",
+      "statement": "已否定“有判题器所以 GRPO 而非 DPO”及“唯一跑得动低成本路径”；判题器可用于 RFT 过滤、离线 DPO 偏好对或 PPO/GRPO 在线奖励，路线应由数据、rollout 成本、verifier 覆盖、过优化风险和基线对照决定。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "没有人工偏好对就不能 DPO；LoRA/QLoRA+GRPO 是唯一低成本路径。",
+      "sources": [
+        {"url": "https://arxiv.org/html/2308.01825v2", "locator": "§3.3/Table 1 RFT 过滤路线"},
+        {"url": "https://arxiv.org/html/2305.18290v3", "locator": "§4 式(7) 离线 DPO 路线"},
+        {"url": "https://arxiv.org/html/2402.03300v3", "locator": "§4.1 GRPO 在线组采样路线"},
+        {"path": "什么时候做lora微调.md", "locator": "154-158：旧“唯一跑得动”表述"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2308.01825v2；arXiv:2305.18290v3；arXiv:2402.03300v3；工程建议未固定",
+      "scope": "没有同基座同数据对照时只给候选矩阵，不宣称最优。",
+      "source_disposition": "纠正 R2/C4 的路线唯一性。"
+    },
+    {
+      "fact_id": "ALG-026",
+      "statement": "已否定“新票种只需新 Adapter”；新 Adapter 仅是候选，还须评估 schema、OCR、layout、template、基座视觉能力和全量回归，必要时采用全参或架构调整。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "新来一种票据模板只需少量样本训新 Adapter，无需动其他部分即可保证可用。",
+      "sources": [
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "424：旧“新票种新 Adapter 即可”表述"},
+        {"url": "https://arxiv.org/html/2502.13923v1", "locator": "技术报告 v1 的视觉、文档解析和架构能力范围，未提供新票种免回归保证"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "arXiv:2502.13923v1；工程建议未固定",
+      "scope": "是否新增 Adapter 由困难子集与 Base/Adapter/全参对照决定。",
+      "source_disposition": "纠正 C5 新票种即插即用承诺。"
+    },
+    {
+      "fact_id": "API-001",
+      "statement": "自有 RLHF 手册声明 trl>=1.19.0，固定 ms-swift 声明 trl>=0.15,<1.0；这两个版本区间无交集，CF-010 仍保持 open。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/requirements.txt", "locator": "4：trl>=1.19.0"},
+        {"path": "ms-swift/requirements/framework.txt", "locator": "38：trl>=0.15,<1.0"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa；自有 requirements 未固定",
+      "scope": "仅说明这两个依赖声明不能由同一 TRL 版本同时满足，不表示两套代码都不能运行。",
+      "source_disposition": "保留 CF-010 冲突并阻止合并默认依赖。"
+    },
+    {
+      "fact_id": "API-002",
+      "statement": "工程上应为 RLHF 手册与 ms-swift 使用隔离环境并分别锁版本；本轮没有创建两套全新环境，也没有执行两套环境冒烟。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【工程建议】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/requirements.txt", "locator": "4：trl>=1.19.0"},
+        {"path": "ms-swift/requirements/framework.txt", "locator": "38：trl>=0.15,<1.0"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa；环境建议未固定",
+      "scope": "只是冲突处置建议，不把当前 conda 环境的导入成功冒充隔离环境验证。",
+      "source_disposition": "为 CF-010 提供不夸大验证范围的处理边界。"
+    },
+    {
+      "fact_id": "API-003",
+      "statement": "本机检查到 trl 1.19.0、peft 0.22.0、transformers 5.5.3、datasets 4.8.4、accelerate 1.16.0、torch 2.11.0+cpu。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机实测】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/python.exe", "locator": "实际以 PYTHONIOENCODING=utf-8 /c/ProgramData/miniconda3/python.exe -c \"import importlib.metadata as m; names=['trl','peft','transformers','datasets','accelerate','torch']; print({n:m.version(n) for n in names}); import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available(), torch.cuda.device_count())\" 查询 → {'trl':'1.19.0','peft':'0.22.0','transformers':'5.5.3','datasets':'4.8.4','accelerate':'1.16.0','torch':'2.11.0'}；2.11.0+cpu None False 0"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/trl-1.19.0.dist-info/METADATA", "locator": "Name/Version 元数据"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft-0.22.0.dist-info/METADATA", "locator": "Name/Version 元数据"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/transformers-5.5.3.dist-info/METADATA", "locator": "Name/Version 元数据"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/datasets-4.8.4.dist-info/METADATA", "locator": "Name/Version 元数据"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/accelerate-1.16.0.dist-info/METADATA", "locator": "Name/Version 元数据"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/torch/version.py", "locator": "4-7：__version__=2.11.0+cpu、cuda=None"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "trl==1.19.0；peft==0.22.0；transformers==5.5.3；datasets==4.8.4；accelerate==1.16.0；torch==2.11.0+cpu",
+      "scope": "只描述当前机器当前解释器的环境查询实测，不声明兼容 ms-swift 或其他机器。",
+      "source_disposition": "用实际安装版本替代旧稿无版本的 API 默认。"
+    },
+    {
+      "fact_id": "API-004",
+      "statement": "2026-12-07 在当前 CPU Python 逐项复跑：裸 SFTConfig() 因默认 bf16/GPU 检查抛 ValueError（Your setup doesn't support bf16/gpu）；SFTConfig(use_cpu=True) 构造成功，use_cpu=True、bf16=True、learning_rate=2e-5；LoraConfig() 也构造成功，r=8、lora_alpha=8、lora_dropout=0.0、target_modules=None。不能泛称所有配置裸实例化成功。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机实测】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/python.exe", "locator": "实际以 PYTHONIOENCODING=utf-8 /c/ProgramData/miniconda3/python.exe -c '<code>' 分别运行：①from trl import SFTConfig; SFTConfig() → ValueError: Your setup doesn't support bf16/gpu；②from trl import SFTConfig; c=SFTConfig(use_cpu=True); print(c.use_cpu,c.bf16,c.learning_rate) → True True 2e-05；③from peft import LoraConfig; c=LoraConfig(); print(c.r,c.lora_alpha,c.lora_dropout,c.target_modules) → 8 8 0.0 None"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/trl/trainer/sft_config.py", "locator": "130-143：bf16 与 learning_rate 默认说明及 learning_rate=2e-5 字段"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft/tuners/lora/config.py", "locator": "708-729：本次成功构造所得 r/lora_alpha/lora_dropout/target_modules 对应的字段定义"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "Python==3.13.12；trl==1.19.0；peft==0.22.0；transformers==5.5.3；torch==2.11.0+cpu（distribution metadata 为 2.11.0）",
+      "scope": "仅限这次真实 import/构造/字段读取；不暗示 trainer.train、模型加载、推理、GPU 或任何训练已实测。SFTConfig(use_cpu=True) 成功不等于裸 SFTConfig() 成功。",
+      "source_disposition": "以逐项真实构造结果替代“配置实例化均成功”的笼统表述。"
+    },
+    {
+      "fact_id": "API-005",
+      "statement": "本机未发现 ms-swift 发行包元数据；可用证据来自固定工作树 version.py 的 4.7.0.dev0 与提交 36aa1d3，本轮没有运行 ms-swift CLI。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机实测】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/python.exe", "locator": "实际以 PYTHONIOENCODING=utf-8 /c/ProgramData/miniconda3/python.exe -c \"import importlib.metadata as m; print('ms-swift:', end=' '); print(m.version('ms-swift'))\" 查询 → 退出码 1，importlib.metadata.PackageNotFoundError: No package metadata was found for ms-swift"},
+        {"path": "ms-swift/swift/version.py", "locator": "2：__version__=4.7.0.dev0"},
+        {"path": "ms-swift/setup.py", "locator": "161-163：swift console entry point，存在源码入口不等于已执行"},
+        {"path": "ms-swift/swift/cli/main.py", "locator": "14-27：静态 ROUTE_MAPPING"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa（工作树源码，不是发行包）",
+      "scope": "仅称当前解释器环境查询实测；无发行包元数据不等于源码不存在，所有 CLI 结论仅作静态源码事实。",
+      "source_disposition": "阻止把源码阅读写成 ms-swift 安装或 CLI 实测。"
+    },
+    {
+      "fact_id": "API-006",
+      "statement": "TRL 1.19.0 SFTConfig 默认 learning_rate=2e-5、completion_only_loss=None、max_length=1024、packing=False；继承的 Transformers 5.5.3 TrainingArguments 默认 learning_rate=5e-5、warmup_steps=0、use_cpu=False。自有 train_sft.py 则在未显式传 learning_rate 时按 use_lora 选择 2e-4（LoRA）或 2e-5（非 LoRA），并把所得 lr 显式传给 SFTConfig；三层逻辑不得混写。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/trl/trainer/sft_config.py", "locator": "68-80、97、130-143、202-227、261：SFTConfig 字段与默认；140-143 明确 learning_rate=2e-5"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/transformers/training_args.py", "locator": "217、552、778、789、1253：TrainingArguments learning_rate=5e-5、warmup_steps=0、use_cpu=False"},
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/train_sft.py", "locator": "94-97、115-133：按 use_lora 显式选择 2e-4/2e-5，并传 learning_rate=lr"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "trl==1.19.0；transformers==5.5.3；自有脚本未固定，核验时工作树内容",
+      "scope": "分别是 TRL 包默认、Transformers 父类默认和自有脚本显式分支；不是 ms-swift 默认，也不表示任一取值是业务最优或已训练。",
+      "source_disposition": "替换旧稿跨框架混用的训练默认值，并补齐 TRL 学习率与自有 LoRA 分支的边界。"
+    },
+    {
+      "fact_id": "API-007",
+      "statement": "TRL 1.19.0 中 completion_only_loss=True 只对 prompt-completion 数据的 completion 计算 loss，None 的行为依数据类型；SFTTrainer.__init__ 接受 processing_class 与 peft_config。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/trl/trainer/sft_config.py", "locator": "97-105、261-267：completion_only_loss 语义"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/trl/trainer/sft_trainer.py", "locator": "619、659、681、689：processing_class 与 peft_config 参数"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "trl==1.19.0",
+      "scope": "只描述 TRL 1.19.0 的数据类型和签名，不把 True 泛化为所有数据格式。",
+      "source_disposition": "纠正旧稿统一 completion mask 与参数名猜测。"
+    },
+    {
+      "fact_id": "API-008",
+      "statement": "自有 train_sft.py 显式设置 completion_only_loss=True、packing=False、max_length、use_cpu，并向 SFTTrainer 传 processing_class 与 peft_config，因此这些值不是继承包默认。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/train_sft.py", "locator": "106-142：SFTConfig 与 SFTTrainer 构造"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "静态签名与参数核验不等于 trainer.train 已执行。",
+      "source_disposition": "将自有显式配置与 TRL 包默认分列。"
+    },
+    {
+      "fact_id": "API-009",
+      "statement": "自有 train_sft.py 的 warmup_steps=max(1,int(0.03*total_steps))，即按总步数 3% 向下取整且至少 1，不是 warmup_ratio 包默认。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/train_sft.py", "locator": "106-114、133：total_steps 计算与 3% 绝对 warmup_steps"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "只描述该脚本当前公式，不保证 3% 是业务最优值。",
+      "source_disposition": "纠正旧稿把 warmup_ratio 与 warmup_steps 混写。"
+    },
+    {
+      "fact_id": "API-010",
+      "statement": "自有 common.build_lora_config 默认 r=16、alpha=32、dropout=0.05、bias=none、task_type=CAUSAL_LM，显式 target_modules 为 q/k/v/o/gate/up/down 七模块，不是 all-linear。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "544-555：build_lora_config 参数与 target_modules"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；peft==0.22.0",
+      "scope": "仅自有脚本配置，不是 PEFT 或 ms-swift 默认。",
+      "source_disposition": "纠正旧稿把七模块列表等同 all-linear。"
+    },
+    {
+      "fact_id": "API-011",
+      "statement": "自有 common.masked_mean 在 mask 全零时返回保留计算图的零值，避免除零 NaN；形状不匹配时，仅 x 比 mask 多一个尾维 1（如 x=[B,L,1]、mask=[B,L]）允许先 squeeze(-1)，其他不匹配抛 ValueError。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "60-80：masked_mean 的尾维 1 squeeze 例外、其他形状不匹配 ValueError 与 denom 全零分支"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "是静态实现事实，不替代数值单元测试。",
+      "source_disposition": "保留正确 mask 边界并避免宣称测试已跑。"
+    },
+    {
+      "fact_id": "API-012",
+      "statement": "自有 common.sequence_logprob 返回形状 [B,L] 的逐 token logp，位置 0 补 0 并乘 mask，不是整句单个标量。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "83-114：sequence_logprob 的 shift、gather、pad 与返回形状"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "整句聚合需调用方另行处理，不从函数名推断返回值。",
+      "source_disposition": "纠正旧稿对 sequence_logprob 返回粒度的含混描述。"
+    },
+    {
+      "fact_id": "API-013",
+      "statement": "自有 common.approx_kl_k1 返回可为负的逐 token k1，common.approx_kl 返回 clamp 到非负的逐 token k3；两者用途分别是 KL 惩罚与监控，不可混写。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "117-153：approx_kl_k1 与 approx_kl 公式、mask 和 k3 clamp"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "k1 可为负不代表实现错误，k3 非负也不等于真实 KL 的精确值。",
+      "source_disposition": "纠正旧稿将 KL 估计器都写成恒非负。"
+    },
+    {
+      "fact_id": "API-014",
+      "statement": "自有 common.wilson_ci 默认 z=1.96，n<=0 或 p 不在 [0,1] 时抛 ValueError；代码没有显式验证 n 为整数。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "210-234：wilson_ci 参数、输入检查与区间计算"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "自有脚本未固定；核验时工作树内容",
+      "scope": "不补写不存在的整数校验，不把静态检查当统计结果实测。",
+      "source_disposition": "保留准确函数契约并阻止伪造输入校验。"
+    },
+    {
+      "fact_id": "API-015",
+      "statement": "PEFT 0.22.0 LoraConfig 默认 r=8、lora_alpha=8、lora_dropout=0、target_modules=None，与自有脚本 r16/alpha32 和 ms-swift rank8/alpha32/dropout.05 均不同。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft/tuners/lora/config.py", "locator": "708-729：r、target_modules、lora_alpha、lora_dropout 字段默认"},
+        {"path": "RLHF后训练实战--课程学习资料与实战手册/code/common.py", "locator": "544-555：自有显式配置"},
+        {"path": "ms-swift/swift/arguments/tuner_args.py", "locator": "121-135：ms-swift LoRA 默认"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "peft==0.22.0；ms-swift@36aa1d348f907508026deb510a954cc3325159fa；自有脚本未固定",
+      "scope": "三层配置不得互相继承或统称为 LoRA 默认。",
+      "source_disposition": "纠正九篇统一 LoRA 默认参数。"
+    },
+    {
+      "fact_id": "API-016",
+      "statement": "PEFT 0.22.0 的 all-linear 选择 Linear/Conv1D，PreTrainedModel 排除输出层；target_modules=None 按架构映射选择，未知架构且未给 target_parameters 会报错。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft/tuners/lora/config.py", "locator": "521-529：all-linear、输出层排除、架构自动选择与未知架构错误"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft/tuners/lora/model.py", "locator": "686-696：_prepare_adapter_config 的 None 映射与 ValueError"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "peft==0.22.0",
+      "scope": "all-linear 不等于任意模块无条件全选，具体目标由模型结构决定。",
+      "source_disposition": "纠正旧稿 all-linear 的无条件解释。"
+    },
+    {
+      "fact_id": "API-017",
+      "statement": "固定 ms-swift TunerArguments 默认 freeze_llm=False、freeze_vit=True、freeze_aligner=True、target_modules=['all-linear']、lora_rank=8、lora_alpha=32、lora_dropout=0.05。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/arguments/tuner_args.py", "locator": "121-135：LoRA 与 freeze 字段默认"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "是 ms-swift 默认，不是 PEFT 默认或任意官方脚本显式配置。",
+      "source_disposition": "把 ms-swift 默认与 PEFT、自有脚本分开。"
+    },
+    {
+      "fact_id": "API-018",
+      "statement": "固定 ms-swift 的 get_target_modules 经 tuner.py 与 find_all_linears 等路径展开 all-linear，多模态目标受 freeze_llm/freeze_vit/freeze_aligner 控制，不直接等同 PEFT 的字符串选择路径。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/pipelines/train/tuner.py", "locator": "92-118：get_target_modules 展开与 freeze 条件"},
+        {"path": "ms-swift/swift/arguments/tuner_args.py", "locator": "121-135：默认 all-linear 与三个 freeze 开关"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "具体模块列表须按模型和 freeze 开关检查，不能仅凭字符串宣称目标一致。",
+      "source_disposition": "纠正 C2/C5 对 all-linear 展开范围的简化。"
+    },
+    {
+      "fact_id": "API-019",
+      "statement": "固定 ms-swift BNB 参数默认 quant_method/quant_bits=None、bnb_4bit_quant_type=nf4、double_quant=True、compute=None；bnb 4/8bit 映射 load_in_4bit/8bit，未指定 compute 时 fp16/fp32 归 fp32、bf16 保持 bf16。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/arguments/base_args/quant_args.py", "locator": "37-47、52-75、136-142：QuantArguments 默认、load_in 映射与 compute dtype 规则"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "只属于 ms-swift 的 BNB 路径，不外推其他量化后端或本机已运行。",
+      "source_disposition": "纠正旧稿量化位宽、存储和计算 dtype 混写。"
+    },
+    {
+      "fact_id": "API-020",
+      "statement": "固定 ms-swift 的 agent_template 入口包括 TemplateArguments.agent_template、TemplateMeta.agent_template、Template.agent_template 与 agent_template_map；显式值优先于模板默认，无匹配时访问属性抛 ValueError。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/arguments/base_args/template_args.py", "locator": "43-65、135、191：TemplateArguments.agent_template"},
+        {"path": "ms-swift/swift/template/template_meta.py", "locator": "13-45：TemplateMeta.agent_template"},
+        {"path": "ms-swift/swift/template/base.py", "locator": "80-93、150-151、230-239：显式优先、无默认 ValueError、map 实例化"},
+        {"path": "ms-swift/swift/agent_template/mapping.py", "locator": "33 起：agent_template_map"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "共享 JSON schema 不保证换模型免验证，须核 chat template、工具渲染与解析。",
+      "source_disposition": "纠正 C2 虚构入口和“换模型不用改数据/验证”。"
+    },
+    {
+      "fact_id": "API-021",
+      "statement": "固定 ms-swift 的真实 loss_scale 符号包括 loss_scale_map、get_loss_scale、LossScale；TemplateArguments 的 SFT 默认是 default，RLHF 参数为 None 后按 rlhf_type/多轮等分支设置，不可一句话统称 default。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/loss_scale/mapping.py", "locator": "7-57：loss_scale_map 与 get_loss_scale"},
+        {"path": "ms-swift/swift/loss_scale/base.py", "locator": "12-49：LossScale"},
+        {"path": "ms-swift/swift/arguments/base_args/template_args.py", "locator": "65-66、141：SFT loss_scale=default"},
+        {"path": "ms-swift/swift/arguments/rlhf_args.py", "locator": "197-198、243、301-314：RLHF None 与 default/last_round 分支"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "SFT 与 RLHF 分别描述，具体行为还需对应模板和数据测试。",
+      "source_disposition": "纠正旧稿统一 loss_scale 默认与自动处理承诺。"
+    },
+    {
+      "fact_id": "API-022",
+      "statement": "固定 ms-swift 的真实 CLI 由 swift=swift.cli.main:cli_main 注册，ROUTE_MAPPING 含 sft/rlhf/infer/export/deploy；没有 swift multimodal 顶层命令，多模态训练走 swift sft，MultimodalOptimizerCallback 不是 CLI。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/setup.py", "locator": "161-163：console_scripts"},
+        {"path": "ms-swift/swift/cli/main.py", "locator": "14-27：ROUTE_MAPPING，无 multimodal"},
+        {"path": "ms-swift/examples/train/multimodal/ocr.sh", "locator": "1-25：多模态训练使用 swift sft"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "merge_lora.sh、deploy/vllm.sh 等可作静态示例引用，但本轮均未运行 CLI、导出或部署。",
+      "source_disposition": "纠正旧稿虚构 multimodal 命令，并标注未运行边界。"
+    },
+    {
+      "fact_id": "API-023",
+      "statement": "固定 ms-swift grpo/internal/qlora.sh 是 4 GPU、Qwen2.5-3B-Instruct、GRPO、vLLM colocate、utilization=0.4、vllm_enable_lora=true、BNB4/NF4/BF16/ZeRO2 的脚本；未显式写 rank/alpha/dropout/target，不是通用默认或最低配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/grpo/internal/qlora.sh", "locator": "5-49：NPROC=4、模型、GRPO、colocate、0.4、enable_lora、BNB/NF4/BF16、zero2；全文无 rank/alpha/dropout/target 参数"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "只描述完整脚本，不能推出四卡最低门槛、任意 3B 可运行或本机执行结果。",
+      "source_disposition": "纠正 C4 把 QLoRA GRPO 示例当通用默认/最低资源。"
+    },
+    {
+      "fact_id": "API-024",
+      "statement": "发布门禁只保留六类项目配置：业务质量、格式/语义、badcase 回归、通用护栏、成本/延迟、回滚；每类须绑定业务测试集、基线、日志与负责人，而不是 universal 固定分数。",
+      "target_anchor": "ch-06",
+      "evidence_type": "【工程建议】",
+      "status": "已核验",
+      "sources": [
+        {"path": "什么时候做lora微调.md", "locator": "108-117：任务质量、通用护栏、坏例回归、成本/延迟与离线/线上验证"},
+        {"path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md", "locator": "243-268：语义复核、误拒、通用护栏、成本与放行分类"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "门禁方法建议未固定",
+      "scope": "六类是门禁信息架构，不给任何项目预设通过率；格式合法不替代语义正确。",
+      "source_disposition": "合并九篇重复门禁，删除跨场景机械复制的固定阈值。"
+    },
+    {
+      "fact_id": "API-025",
+      "statement": "已否定把旧稿 90%、95%、98%、100%、下降≤1pp 等数字当作普适发布阈值；没有真实业务测试集、基线和日志时，这些数字不得作为已达标事实，只能在明确标注的教学示例中出现。",
+      "target_anchor": "ch-06",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "G1≥98%、G5=100%、G7≤1pp 以及旧表 90/95/98/100% 是跨业务通用且已验证的发布门槛。",
+      "sources": [
+        {"path": "什么时候做lora微调.md", "locator": "108-116：旧 1pp/100% gate"},
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "298-310：旧 98%/100%/1pp 与模拟结果"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "246-258：旧 98%/100%/1pp 教学默认值"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "门禁方法建议未固定",
+      "scope": "项目可在真实数据标定后自行设阈值；本事实不禁止合理的 100% 安全要求，但禁止无证据宣称普适或已通过。",
+      "source_disposition": "删除旧稿无测试集与日志支撑的固定门槛和通过标记。"
+    },
+    {
+      "fact_id": "API-026",
+      "statement": "不得机械复制 RM/PPO 的奖励、KL 或胜率门禁到 RAG、Agent、抽取、Text2SQL 和多模态项目；算法训练信号只作监控，发布仍以六类项目门禁和可回滚产物为准。",
+      "target_anchor": "ch-06",
+      "evidence_type": "【工程建议】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md", "locator": "299-310：GRPO 分数不是放行依据，须独立测试与人工抽检"},
+        {"path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md", "locator": "333-358：沙箱任务完成、负样本、格式、成本与回归的项目门禁"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "门禁方法建议未固定",
+      "scope": "PPO/GRPO 可用于各自训练监控，但 reward/KL 上涨不证明业务可发布。",
+      "source_disposition": "去重并纠正旧稿对外部 RLHF 手册门禁的机械引用。"
+    },
+    {
+      "fact_id": "API-027",
+      "statement": "固定 ms-swift 的 VllmArguments.vllm_max_lora_rank:int=16；get_vllm_engine_kwargs 将它映射为 vLLM 的 max_lora_rank，并在 adapters 非空时传 enable_lora=True。它是 vLLM adapter 服务/引擎的 rank 上限配置，不是 PEFT LoraConfig.r、TRL 或训练侧 lora_rank 的默认；部署参数说明要求它不小于训练 lora_rank 并建议相等，而 GRPO colocate 的 LoRA 权重同步路径另直接以 args.lora_rank 传 max_lora_rank。训练 rank>16 时部署须显式检查并配置该上限，但本静态事实不承诺可加载、显存、性能或部署效果。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/rlhf_trainers/args_mixin.py", "locator": "46：vllm_max_lora_rank:int=16；65-82：映射 max_lora_rank、adapters 非空时 enable_lora=True"},
+        {"path": "ms-swift/swift/arguments/deploy_args.py", "locator": "96-107：部署上限应不小于训练 lora_rank、建议相等及默认 16"},
+        {"path": "ms-swift/swift/rlhf_trainers/rollout_mixin.py", "locator": "476-481：GRPO colocate LoRA 同步以 args.lora_rank 传 max_lora_rank"},
+        {"path": "ms-swift/swift/infer_engine/vllm_engine.py", "locator": "319-326：支持 enable_lora 时向引擎传 max_loras/max_lora_rank"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "仅固定提交的参数定义和传递关系；不是 PEFT/TRL 训练 rank 默认，不替代具体 adapter、vLLM 版本与目标 GPU 的加载回归，也不承诺部署成功或效果。",
+      "source_disposition": "为 C0 的 rank>16 部署提醒补充真实源码边界，并与训练 rank 默认严格分离。"
+    },
+    {
+      "fact_id": "PARAM-001",
+      "statement": "已否定把 R3 的 SFT r16~64、领域跨度大/数据上万 r128~256、DPO/GRPO r1~16、alpha=2r（高 Rank 可试 rsLoRA）当作普适最佳或框架默认，也否定“RL 极小 Rank 即可持平全参且更不易过拟合/崩多样性”的无证据保证；C3 另写领域场景可试 r64~128。上述范围只能作为按任务、数据、基座和算法条件化的消融起点，须与同数据同评测的其他 rank/alpha 对照。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "这些 Rank/Alpha 范围是普适最佳或默认，RL 极小 Rank 必然持平全参并必然更稳。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:67-75：三阶段 r16~64/r128~256/r1~16、alpha=2r、rsLoRA 与持平全参旧断言"},
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "150：万级数据或领域跨度大时 r64~128 的旧建议"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "旧稿范围未固定；工程消融建议未固定",
+      "scope": "只保留条件化实验候选，不合并 R3 与 C3 的不同范围，不作为 PEFT、TRL 或 ms-swift 默认，不承诺效果。",
+      "source_disposition": "保留 Rank/Alpha 消融区间，删除普适最佳和 RL 效果保证。"
+    },
+    {
+      "fact_id": "PARAM-002",
+      "statement": "已否定将 R3 的 SFT LR5e-5~2e-4、Cosine+warmup3%~5%、DPO/GRPO LR5e-6~2e-5、global effective batch16~32、epoch2~3 以及“LoRA 最优 LR 通常比全参高约10倍”写成普适最佳/默认；这些值只能作为条件化工程实验起点，需对 LR、schedule、warmup、有效 batch 和 epoch 做消融并以独立评测早停。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "固定 LR/warmup/global batch/epoch 是跨任务最佳或默认，LoRA 最优学习率普遍比全参高约10倍。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:77：全部学习率范围、Cosine、3%~5% warmup、global batch16~32、epoch2~3 与10倍旧断言"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "旧稿范围未固定；工程消融建议未固定",
+      "scope": "范围只用于设计实验矩阵；global batch 不等于 per-device batch，warmup ratio 不等于绝对 warmup_steps，均无实测最优结论。",
+      "source_disposition": "保留可调实验范围，删除10倍规律和固定轮数的普适口吻。"
+    },
+    {
+      "fact_id": "PARAM-003",
+      "statement": "已否定把 R3 初次实验表 r16、lora_alpha32、lora_dropout0.05、learning_rate1e-4、num_train_epochs2~3、gradient_accumulation4~8、max_length按任务设置称作所有模型通用最佳或包默认；该组值只能作为一组条件化工程实验起点，max_length须按真实输入分布测量，其余值需消融。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "R3 初次实验整组参数是所有模型通用最佳、默认或已实测推荐。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:79-89：r16/alpha32/dropout0.05/LR1e-4/epoch2~3/累积4~8/max_length按任务"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "旧稿起始配置未固定；工程消融建议未固定",
+      "scope": "保留为待验证起始配置，不与 PEFT r8/alpha8、ms-swift r8/alpha32 或自有脚本默认混写。",
+      "source_disposition": "保留完整初试配置并明确非通用、非默认、需消融。"
+    },
+    {
+      "fact_id": "PARAM-004",
+      "statement": "已否定 R3“target_modules 必选 all-linear、效果显著优于只挂 Attention、提高 Rank 也无法弥补”的普适结论；all-linear 与部分层只能作为条件化对照分支，实际展开模块依框架、模型结构和 freeze 设置核验，效果须同基座同数据消融。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "所有任务都必须 all-linear，且它必然显著优于部分层。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:63-65：all-linear 必选与显著优于旧断言"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/peft/tuners/lora/config.py", "locator": "521-529：PEFT all-linear 的具体选择与输出层排除边界，不等于任意模块全选"},
+        {"path": "ms-swift/swift/pipelines/train/tuner.py", "locator": "92-118：ms-swift all-linear 展开及 freeze 条件"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "peft==0.22.0；ms-swift@36aa1d348f907508026deb510a954cc3325159fa；工程消融建议未固定",
+      "scope": "源码只界定模块选择机制，不提供跨任务效果证明；all-linear 与七模块列表也不是同一配置。",
+      "source_disposition": "删除必选和显著效果承诺，保留模块范围对照实验。"
+    },
+    {
+      "fact_id": "PARAM-005",
+      "statement": "已否定把 R3“垂类 SFT 1000~5000条即可见效、几十条后扩到500~2000条”或 C5“1000~5000张票据起步”当作普适充分条件；这些数量只能作为教学实验的分层起点，是否足够取决于任务难度、覆盖、多样性、标注质量与独立评测，不能承诺收敛或业务收益。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "1000~5000条/张或500~2000条是各类垂类训练普遍足够的见效规模。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:45-46：1000~5000、几十条及500~2000条旧数据规模建议"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "60-63：1000~5000张票据起步及官方 OCR 2万条对照"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "旧稿数据规模未固定；实验设计建议未固定",
+      "scope": "只作待验证的数据规划档位，不是训练超参默认、样本充分性定理或效果承诺。",
+      "source_disposition": "保留数据分层试验思路，删除“即可见效”的充分性暗示。"
+    },
+    {
+      "fact_id": "PARAM-006",
+      "statement": "已否定把 R3、R2、C0、C5 的5%~15%通用指令回放写成普适最佳比例或“显著防遗忘”保证；只能把它列为条件化回放实验候选，并用0%及其他比例在相同基座、业务测试集和通用护栏集上消融，同时核验回放数据分布和质量。",
+      "target_anchor": "ch-06",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "固定5%~15%回放是跨任务最佳/默认且必然显著减缓灾难性遗忘。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "R3:47：5%~15%及显著减缓旧断言"},
+        {"path": "什么时候做lora微调.md", "locator": "219：5%~15%回放旧建议"},
+        {"path": "微调场景案例集/00--总索引--场景地图与决策链.md", "locator": "108：全案例统一5%~15%旧口径"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "67：票据文本回放5%~15%旧建议"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "旧稿回放比例未固定；工程消融建议未固定",
+      "scope": "只是回放实验候选，不是遗忘修复保证；护栏阈值仍按业务测试集与基线设定。",
+      "source_disposition": "保留回放消融项，删除固定比例和显著效果承诺。"
+    },
+    {
+      "fact_id": "PARAM-007",
+      "statement": "已否定把 C0“全案例统一口径”r16~64、alpha=2r、target_modules=all-linear、SFT LR1e-4~2e-4、epoch1~3 当成所有正式项目通用最佳或框架默认；它们只能作为跨案例待验证起点，并需按场景消融。C0 同段提到官方快速演示 rank8/alpha32，只表示示例口径，不能反推所有官方脚本或包默认。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "C0 统一超参适用于所有正式项目，rank8/alpha32 是所有官方示例或框架默认。",
+      "sources": [
+        {"path": "微调场景案例集/00--总索引--场景地图与决策链.md", "locator": "104-108：r16~64/alpha2r/all-linear/LR1e-4~2e-4/epoch1~3、演示rank8/alpha32及回放旧口径"},
+        {"path": "ms-swift/swift/arguments/tuner_args.py", "locator": "121-135：固定提交默认只为当前 ms-swift 参数层，不能替代各脚本显式值"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa；C0统一口径未固定",
+      "scope": "C0 范围仅作条件化工程实验起点；固定源码默认、具体官方脚本显式值和业务教学模板须分别呈现。",
+      "source_disposition": "解除全案例统一最佳口吻，保留可消融起始范围。"
+    },
+    {
+      "fact_id": "PARAM-008",
+      "statement": "C1 当前业务教学模板显式写有：CUDA_VISIBLE_DEVICES=0，swift sft，Qwen/Qwen3-8B，tuner_type=lora，自建RAG数据加AI-ModelScope/alpaca-gpt4-data-zh#500，bfloat16，epoch2，per-device batch1，LR1e-4，r16，alpha32，all-linear，grad_accum16，max_length4096，save_steps50，warmup_ratio0.05，output_dir=output；文档另建议 split_dataset_ratio0.01 或 val_dataset。已核验仅指模板确有这些显式值。",
+      "target_anchor": "ch-08",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/01--RAG知识库问答--拒答边界与引用格式微调.md", "locator": "118-146：完整业务命令及max_length/rank说明；203：split_dataset_ratio0.01或val_dataset建议"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "业务教学模板未固定；核验时当前文本",
+      "scope": "未运行、非推荐、非实测、非官方默认；只登记模板值，不保证数据/模型可得、可运行、显存或效果，未显式写出的包默认不得混入该模板。",
+      "source_disposition": "保留完整 RAG 教学配置并明确未执行边界。"
+    },
+    {
+      "fact_id": "PARAM-009",
+      "statement": "C2 当前业务教学模板显式写有：CUDA_VISIBLE_DEVICES=0，swift sft，Qwen/Qwen3-8B，tuner_type=lora，自建Agent数据加function-calling-chatml#3000，agent_template=hermes，loss_scale=hermes，bfloat16，epoch2，per-device batch1，LR1e-4，r16，alpha32，all-linear，grad_accum16，max_length4096，save_steps50，warmup_ratio0.05，output_dir=output。已核验仅指模板确有这些显式值。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/02--Agent工具调用微调--智能客服工单系统.md", "locator": "132-161：完整业务命令与agent_template/loss_scale说明"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "业务教学模板未固定；核验时当前文本",
+      "scope": "未运行、非推荐、非实测、非官方默认；不得继承官方20GB，不保证模板/解析支持或业务效果，未显式写出的默认另查固定源码。",
+      "source_disposition": "保留完整 Agent 业务配置并明确场景改写和未执行属性。"
+    },
+    {
+      "fact_id": "PARAM-010",
+      "statement": "固定官方 Agent loss_scale/train.sh 的完整显式配置为单卡Qwen/Qwen2.5-3B LoRA、function-calling-chatml#10000、load_from_cache_file=true、split_dataset_ratio0.01、loss_scale/agent_template=hermes、BF16、epoch2、train/eval per-device batch均1、LR1e-4、r8、alpha32、all-linear、modules_to_save=embed_tokens+lm_head、grad_accum16、eval_steps100、save_steps100、save_total_limit2、logging_steps5、max_length2048、use_liger_kernel=true、warmup_ratio0.05、dataloader_num_workers4、dataset_num_proc16、output_dir=output；脚本注释20GB仅属该完整配置。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/agent/loss_scale/train.sh", "locator": "1-30：上述全部显式值及20GB注释；C2:273-296 的摘录省略了其中若干字段"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "固定官方脚本静态事实，不是本机运行、通用默认或最低资源；C2业务命令是另一模板，二者不得混写。",
+      "source_disposition": "补齐C2官方摘录遗漏的eval/save/log/worker等显式值，支撑CF-005逐项diff。"
+    },
+    {
+      "fact_id": "PARAM-011",
+      "statement": "C3 当前业务教学模板显式写有：单卡Qwen/Qwen3-8B LoRA，自建故障数据加alpaca-gpt4-data-zh#500，BF16，epoch2，per-device batch1，LR1e-4，r16，alpha32，all-linear，grad_accum16，max_length2048，save_steps50，warmup_ratio0.05，output_dir=output；其QLoRA变体仅显式追加quant_bits4、quant_method=bnb。已核验仅指模板确有这些值。",
+      "target_anchor": "ch-10",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "118-147：LoRA完整业务命令及QLoRA两项增量"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "业务教学模板未固定；核验时当前文本",
+      "scope": "未运行、非推荐、非实测、非官方默认；量化增量不证明资源足够或无损，rank64~128旧范围另见PARAM-001，未显式写出的默认不得混入。",
+      "source_disposition": "保留故障诊断LoRA/QLoRA教学配置及资源敏感参数，不宣称已执行。"
+    },
+    {
+      "fact_id": "PARAM-012",
+      "statement": "固定官方 lora_sft.sh 的完整显式配置为单卡Qwen/Qwen2.5-7B-Instruct LoRA，alpaca-gpt4-data-zh/en各#500加self-cognition#500，BF16，epoch1，train/eval per-device batch均1，LR1e-4，r8，alpha32，all-linear，grad_accum16，eval_steps50，save_steps50，save_total_limit2，logging_steps5，max_length2048，system='You are a helpful assistant.'，warmup_ratio0.05，dataset_num_proc4，dataloader_num_workers4，model_author=swift，model_name=swift-robot，output_dir=output；22GB注释只属该完整配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/lora_sft.sh", "locator": "1-30：上述全部显式值及22GB注释；C3:156-178 的摘录省略了若干字段"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "固定官方脚本静态事实，不是本机运行、所有SFT默认或资源保证；不能与C3业务教学模板合并。",
+      "source_disposition": "补齐C3官方摘录的eval/save/log/worker等配置，限定22GB来源。"
+    },
+    {
+      "fact_id": "PARAM-013",
+      "statement": "C4 当前Text2SQL QLoRA GRPO业务教学模板显式写有：4卡/NPROC4，Qwen2.5-3B-Instruct，自定义text2sql_exec插件奖励，vLLM colocate、utilization0.4、enable_lora=true，LoRA+BNB4+NF4+BF16，max_length2048，max_completion_length1024，epoch1，per-device batch4，grad_accum4，LR1e-5，num_generations8，temperature1.0，beta0.04，ZeRO2，log_completions=true，output_dir=output；另给可选reward_funcs=text2sql_exec+format、reward_weights=1.0+0.2。已核验仅指模板确有这些值。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md", "locator": "103-143：完整业务QLoRA GRPO命令及资源敏感参数说明；165-171：可选双奖励及1.0/0.2权重"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "业务教学模板未固定；核验时当前文本",
+      "scope": "未运行、非推荐、非实测、非官方默认；模板未显式写r/alpha/dropout/target，不得补造；不证明四卡最低门槛、判题器可用、显存、收敛或业务效果。",
+      "source_disposition": "保留业务QLoRA GRPO全组显式值及可选奖励权重，明确未执行与缺省参数边界。"
+    },
+    {
+      "fact_id": "PARAM-014",
+      "statement": "固定官方 grpo/internal/qlora.sh 是4卡Qwen2.5-3B-Instruct GRPO：gsm8k插件与accuracy+format奖励、columns answer→solution、enable_thinking=false、vLLM colocate/util0.4/TP1/max_model_len10240/enable_lora/sleep_level1、LoRA+BNB4+NF4+BF16、gsm8k+load_cache、max_length2048、max_completion_length8192、epoch1、batch4、grad_accum4、LR1e-5、cosine、save_steps10、save_total_limit100、logging_steps1、warmup_ratio0、dataloader_workers4、num_generations8、temperature1.0、system=$SYSTEM_PROMPT、ZeRO2、log_completions=true、report_to=tensorboard+swanlab、max_grad_norm1.0、epsilon0.2、epsilon_high0.28、scale_rewards=none；脚本未显式写rank/alpha/dropout/target。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/grpo/internal/qlora.sh", "locator": "1-49：完整官方QLoRA GRPO脚本全部显式配置"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "固定官方脚本静态事实，未在本机运行，不是通用默认、最低配置或显存承诺；与C4的Text2SQL改写模板逐项区分。",
+      "source_disposition": "补齐C4所依据官方QLoRA脚本的完整参数组，防止业务模板与官方值混淆。"
+    },
+    {
+      "fact_id": "PARAM-015",
+      "statement": "固定官方 grpo/external/grpo_7b.sh 是Qwen2.5-7B-Instruct全参GRPO：6卡训练加2卡rollout（脚本注释8×80G）、accuracy奖励、vLLM server/127.0.0.1:8000、BF16、NuminaMath-TIR#1000、load_cache=true、split_ratio0、max_completion_length2048、epoch3、per-device batch2、LR1e-6、grad_accum2、save_total_limit2、logging_steps1、warmup_ratio0.05、workers/proc均4、num_generations8、temperature1.0、top_p0.9、top_k50、ZeRO2、log_completions=true、num_iterations1、report_to=tensorboard+wandb、beta0.04。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/grpo/external/grpo_7b.sh", "locator": "1-40：6训练+2rollout及上述完整显式配置；C4:214-244 的摘录省略若干字段"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "固定官方全参脚本静态事实，未在本机运行；8×80G不是通用最低门槛，配置不得与QLoRA colocate或Text2SQL业务模板混写。",
+      "source_disposition": "保留C4另一条官方全参路线的完整参数组及独立rollout边界。"
+    },
+    {
+      "fact_id": "PARAM-016",
+      "statement": "C5 当前票据业务教学模板显式写有：单卡、MAX_PIXELS=1003520、Qwen2.5-VL-7B-Instruct、ticket_train.jsonl、LoRA、BF16、epoch2、per-device batch1、LR1e-4、r16、alpha32、all-linear、freeze_vit=true、freeze_aligner=true、grad_accum16、max_length4096、save_steps50、warmup_ratio0.05、output_dir=output；文档另列MAX_PIXELS=2007040作为小字识别的实验候选。已核验仅指模板确有这些值。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "69-99：完整票据命令、MAX_PIXELS与freeze说明；138：MAX_PIXELS=2007040备选"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "业务教学模板未固定；核验时当前文本",
+      "scope": "未运行、非推荐、非实测、非官方默认；不继承OCR脚本20GB，不保证提高像素上限会提升识别，也不保证显存或业务效果。",
+      "source_disposition": "保留完整多模态业务配置及视觉token资源开关，明确教学与未执行边界。"
+    },
+    {
+      "fact_id": "PARAM-017",
+      "statement": "固定官方 lora_llm_full_vit/sft.sh 是4卡、MAX_PIXELS=1003520、Qwen2.5-VL-7B-Instruct、coco#20000、load_cache=true、split_ratio0.01、tuner_type=lora_llm、BF16、epoch1、train/eval per-device batch均1、LLM LoRA LR1e-4、vit_lr1e-5、aligner_lr1e-5、r16、alpha32、grad_accum4、eval_steps100、save_steps100、save_total_limit2、logging_steps5、max_length8192、warmup_ratio0.05、workers/proc均4、ZeRO2、save_only_model=true、output_dir=output；4×22GiB注释只属该完整配置。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/multimodal/lora_llm_full_vit/sft.sh", "locator": "1-32：完整官方混合tuner脚本、分层学习率与4×22GiB注释；C5:117-134 为省略版"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "固定官方脚本静态事实，未在本机运行；不是C5票据业务模板、通用默认、控制变量实验或资源/收益保证。",
+      "source_disposition": "补齐C5视觉解冻路线的完整官方配置及vit/aligner分层学习率。"
+    },
+    {
+      "fact_id": "PARAM-018",
+      "statement": "固定 ms-swift RLHF/GRPO 参数层的静态默认包括 rlhf_type='dpo'、beta字段初始None、max_completion_length512、num_generations8、reward_funcs=[]、reward_weights=None、log_completions=False、num_iterations1、truncation_strategy=None；GRPO初始化把beta=None设为0.04并把truncation_strategy=None设为left，SimPO把beta=None设为2.0，其余通用初始化默认0.1（GKD为0.5）。这些初始化默认与各脚本显式beta0.04或训练命令值分开记录。",
+      "target_anchor": "appendix-a",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/swift/arguments/rlhf_args.py", "locator": "145-172、233-243：GRPO/RLHF字段默认；345-357：GRPO left与beta0.04；483-520：SimPO2.0及其他0.1/GKD0.5"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "只描述固定提交的字段与初始化分支，不是本机训练实测、算法最佳值或所有脚本显式配置；算法和版本变化需重新核验。",
+      "source_disposition": "补齐C4同段算法默认与显式命令参数的区分，防止跨算法套用beta。"
+    },
+    {
+      "fact_id": "MEM-001",
+      "statement": "本轮没有 GPU 训练、推理或压测；当前 torch 为 2.11.0+cpu，torch.cuda.is_available()=False 且 device_count=0，因此本机实测显存数字为 0 项。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机实测】",
+      "status": "已核验",
+      "sources": [
+        {"path": "C:/ProgramData/miniconda3/python.exe", "locator": "实际以 PYTHONIOENCODING=utf-8 /c/ProgramData/miniconda3/python.exe -c \"import torch; print('torch.__version__ =', torch.__version__); print('torch.version.cuda =', torch.version.cuda); print('torch.cuda.is_available() =', torch.cuda.is_available()); print('torch.cuda.device_count() =', torch.cuda.device_count())\" 查询 → torch.__version__ = 2.11.0+cpu；torch.version.cuda = None；torch.cuda.is_available() = False；torch.cuda.device_count() = 0"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/torch/version.py", "locator": "4-7：2.11.0+cpu、cuda=None"},
+        {"path": "C:/ProgramData/miniconda3/Lib/site-packages/torch/cuda/__init__.py", "locator": "is_available 与 device_count API；本机调用返回 False/0"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "torch==2.11.0+cpu",
+      "scope": "只说明本轮和当前机器的环境查询实测；所有 GB/GiB 数字均不得标为本机实测。", 
+      "source_disposition": "关闭九篇显存实测口径，所有配置级标注另列 MEM-002..006。"
+    },
+    {
+      "fact_id": "MEM-002",
+      "statement": "本手册选引的两条相关 22GB 官方标注为：固定 ms-swift lora_sft.sh 的 Qwen2.5-7B-Instruct+LoRA+max_length2048，以及 Qwen3 最佳实践的 Qwen3-8B+LoRA+2048；两者分别只属各完整配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/lora_sft.sh", "locator": "1-23：Qwen2.5-7B-Instruct、LoRA、max_length2048、22GB 注释"},
+        {"path": "ms-swift/docs/source/BestPractices/Qwen3-Best-Practice.md", "locator": "130-167：Qwen3-8B、LoRA、2048、22GB 标注"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "仅为本手册选引的两条相关示例，非固定仓库全部 22GB 标注的穷举；官方脚本注释不是本机实测，换模型、序列、batch、量化或参数后不可继承。",
+      "source_disposition": "保留两个有出处的 22GB，删除 C0 统一约 22GB 和业务命令继承。"
+    },
+    {
+      "fact_id": "MEM-003",
+      "statement": "固定 ms-swift Agent 示例中，loss_scale/train.sh 的 Qwen2.5-3B+LoRA+Hermes+2048 标为 20GB；agent/qwen2_5.sh 的 Qwen2.5-3B full+8192+packing 标为 35GiB，均非本机实测。",
+      "target_anchor": "ch-09",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/agent/loss_scale/train.sh", "locator": "1-26：Qwen2.5-3B、LoRA、Hermes、2048、20GB"},
+        {"path": "ms-swift/examples/train/agent/qwen2_5.sh", "locator": "1-23：Qwen2.5-3B full、8192、packing、35GiB"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "两个不同配置的官方注释不可互相替换，也不能证明业务 Agent 命令的显存。",
+      "source_disposition": "为 C2 保留配置级来源并删除无条件 20/35GiB 外推。"
+    },
+    {
+      "fact_id": "MEM-004",
+      "statement": "固定 ms-swift 多模态 ocr.sh 的 Qwen2.5-VL-7B+LoRA+OCR+4096 标为 20GB；lora_llm_full_vit/sft.sh 标为 4×22GiB、max_length8192，后者不是控制变量实验。",
+      "target_anchor": "ch-12",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/multimodal/ocr.sh", "locator": "1-25：Qwen2.5-VL-7B、LoRA rank8、OCR、4096、20GB"},
+        {"path": "ms-swift/examples/train/multimodal/lora_llm_full_vit/sft.sh", "locator": "1-31：4×22GiB、rank16、8192 的完整脚本"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "官方注释不是本机实测；自有 VL rank16 票据命令不能继承 OCR rank8 的 20GB。",
+      "source_disposition": "纠正 C5 自有命令继承 20GB 和把不同脚本当控制变量对照。"
+    },
+    {
+      "fact_id": "MEM-005",
+      "statement": "固定 ms-swift grpo/external/grpo_7b.sh 标为 8×80G，其中 6 卡训练、2 卡 rollout；grpo/internal/qlora.sh 无显存注释，只能确认其 4 卡配置。",
+      "target_anchor": "ch-11",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/grpo/external/grpo_7b.sh", "locator": "1-18：8×80G、6 训练、2 rollout 注释与配置"},
+        {"path": "ms-swift/examples/train/grpo/internal/qlora.sh", "locator": "5-49：4 GPU 配置，全文无显存 GB/GiB 注释"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "不能将 8×80G 或 4 卡写成通用最低门槛，也不能为 qlora.sh 补造显存数字。",
+      "source_disposition": "纠正 C4 资源配置泛化与缺失显存标注。"
+    },
+    {
+      "fact_id": "MEM-006",
+      "statement": "固定 ms-swift examples/train/rlhf/dpo/lora.sh 的 Qwen2.5-7B-Instruct 单卡 LoRA、max_length2048 配置标为 24GiB，不泛化到其他 DPO、模型或序列配置。",
+      "target_anchor": "ch-05",
+      "evidence_type": "【本机源码事实】",
+      "status": "已核验",
+      "sources": [
+        {"path": "ms-swift/examples/train/rlhf/dpo/lora.sh", "locator": "1-25：Qwen2.5-7B-Instruct、单卡 LoRA、2048、24GiB"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "ms-swift@36aa1d348f907508026deb510a954cc3325159fa",
+      "scope": "官方脚本注释，不是本机实测或最低显存保证。",
+      "source_disposition": "保留有出处的 DPO 配置级显存，删除普遍化承诺。"
+    },
+    {
+      "fact_id": "MEM-007",
+      "statement": "已否定 R3 的“24GB 训 14B/31B”和 12/24/48/80GB 固定尺寸表作为事实承诺；没有对应完整配置与日志，正文不保留这些数字，只可把显存规划写成需目标机器验证的假设。",
+      "target_anchor": "ch-03",
+      "evidence_type": "【工程建议】",
+      "status": "已否定",
+      "negated_claim": "24GB 可训 14B/31B；12/24/48/80GB 分别对应固定模型尺寸和 LoRA/QLoRA 能力。",
+      "sources": [
+        {"path": "哪些模型可以用来做微调？.md", "locator": "91：24GB 训 14B/31B；121-132：固定 GPU 显存尺寸表"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "删除建议未固定",
+      "scope": "不为旧表补教学数字；实际训练显存须按模型、精度、序列、batch、量化、并行与运行时验证。",
+      "source_disposition": "删除 R3 无证据的 24GB 与固定尺寸表。"
+    },
+    {
+      "fact_id": "MEM-008",
+      "statement": "九篇中的 KV、权重、并发、吞吐和 TTFT 数字只能标为公式推导或教学演算，不得冒充实测；实际部署容量须由目标机器日志与压测确定。",
+      "target_anchor": "ch-07",
+      "evidence_type": "【教学模拟】",
+      "status": "已核验",
+      "sources": [
+        {"path": "微调场景案例集/03--制造业设备故障诊断--结构化抽取.md", "locator": "407-469：权重、KV、并发、吞吐、TTFT 教学演算与目标机器实测要求"},
+        {"path": "微调场景案例集/04--Text2SQL代码生成--RLVR与GRPO.md", "locator": "312-431：部署与容量估算内容，无本机压测日志"},
+        {"path": "微调场景案例集/05--多模态非标票据解析--Qwen-VL垂类LoRA.md", "locator": "260-391：部署成本/容量演算与目标机器 P99 要求"}
+      ],
+      "verification_date": "2026-12-07",
+      "revision": "教学演算未固定",
+      "scope": "公式算术可验证，但实际吞吐、并发、TTFT、P99 和成本不得由公式直接宣称；具体旧值否定见 MODEL-058..062。",
+      "source_disposition": "保留必要公式为教学模拟，删除九篇无日志性能数字的事实口吻。"
+    }
+  ],
+  "excluded_paths": [
+    {
+      "path": "RLHF后训练实战--课程学习资料与实战手册/",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": true,
+      "reason": "不纳入 9 篇合并来源；仅允许读取指定 TRL 约束等版本冲突证据。"
+    },
+    {
+      "path": "大模型微调学习文档--从SFT到对齐--ms-swift实战.md",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "根目录既有学习文档不属于本 Task 的 9 篇来源，不合并、不修改。"
+    },
+    {
+      "path": "容量估算器.html",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "HTML 资产不纳入合并、不修改。"
+    },
+    {
+      "path": "讲解课件-大模型微调与部署-2026版.html",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "HTML 资产不纳入合并、不修改。"
+    },
+    {
+      "path": "vllm/",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "独立 vLLM 仓库不纳入合并、不修改。"
+    },
+    {
+      "path": "ms-swift/",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": true,
+      "reason": "仅可在固定提交下只读引用源码、示例和依赖约束作为证据；不作为第 10 篇合并来源，不修改。"
+    },
+    {
+      "path": "微调场景案例集/06--vLLM推理加速--部署落地与性能调优.md",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "未列入本 Task 的 9 篇来源；其他文档对它的引用不视为授权合并。"
+    },
+    {
+      "path": "微调场景案例集/07--评估方法论--训练监控与三层评测.md",
+      "merge": false,
+      "modify": false,
+      "read_as_evidence": false,
+      "reason": "未列入本 Task 的 9 篇来源；其他文档对它的引用不视为授权合并。"
+    }
+  ]
+}

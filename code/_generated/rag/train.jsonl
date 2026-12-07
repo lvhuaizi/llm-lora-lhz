@@ -1,0 +1,1 @@
+{"answer":"先确认级别[2]，必要时停机并通知维护人员[7]。","cited_refs":["2","7"],"evidence":[{"content":"先确认报警级别。","ref":"2"},{"content":"必要时停机并通知维护人员。","ref":"7"}],"id":"ab724ae090c500a70c8df0fb9d8fb96737f89de85dc5ca0cc2df3be8b60180a2","question":"设备报警时应依据哪些条款处理？","refused":false,"teaching_simulation":true}
