@@ -107,15 +107,17 @@
 
 ### 2.1 LoRA 的参数化与合并边界
 
-【官方/论文事实】对预训练线性层 \(W_0\in\mathbb{R}^{d_{out}\times d_{in}}\)，LoRA 冻结 \(W_0\)，用低秩矩阵 \(B\in\mathbb{R}^{d_{out}\times r}\)、\(A\in\mathbb{R}^{r\times d_{in}}\) 表示增量：
+【官方/论文事实】对预训练线性层 W_0 ∈ ℝ^(d_out × d_in)，LoRA 冻结 W_0，用低秩矩阵 B ∈ ℝ^(d_out × r)、A ∈ ℝ^(r × d_in) 表示增量：
 
-\[
-h=(W_0+\Delta W)x,\qquad \Delta W=\frac{\alpha}{r}BA,\qquad r\ll\min(d_{in},d_{out}).
-\]
+```text
+h = (W_0 + ΔW)·x
+ΔW = (α/r)·B·A
+r ≪ min(d_in, d_out)
+```
 
-原论文以随机高斯初始化 A、以零初始化 B，所以初始 \(BA=0\)，训练从原模型输出出发。只优化 A、B；该层新增可训练参数为 \(r(d_{in}+d_{out})\)，而不是 \(d_{in}d_{out}\)。\(\alpha/r\) 决定增量缩放，改变 r 时不能只比较参数量而忽略缩放。dropout 是训练期正则手段，不应与推理合并混为一谈。
+原论文以随机高斯初始化 A、以零初始化 B，所以初始 BA=0，训练从原模型输出出发。只优化 A、B；该层新增可训练参数为 r(d_in + d_out)，而不是 d_in·d_out。α/r 决定增量缩放，改变 r 时不能只比较参数量而忽略缩放。dropout 是训练期正则手段，不应与推理合并混为一谈。
 
-推理有两种形态：保留 Adapter 时计算 \(W_0x+(\alpha/r)BAx\)；显式合并后使用 \(W'=W_0+(\alpha/r)BA\)。**合并只消除同架构中单独 LoRA 分支的额外计算**，不表示导出零成本，不表示多 Adapter 路由没有成本，也不表示任意量化无损。基座、目标模块、rank、缩放与权重格式必须兼容，合并和量化后均需重跑语义与格式门禁。来源：LoRA 论文，见附录A。
+推理有两种形态：保留 Adapter 时计算 W_0·x + (α/r)·B·A·x；显式合并后使用 W' = W_0 + (α/r)·B·A。**合并只消除同架构中单独 LoRA 分支的额外计算**，不表示导出零成本，不表示多 Adapter 路由没有成本，也不表示任意量化无损。基座、目标模块、rank、缩放与权重格式必须兼容，合并和量化后均需重跑语义与格式门禁。来源：LoRA 论文，见附录A。
 
 ### 2.2 QLoRA 省的是什么
 
@@ -142,33 +144,29 @@ h=(W_0+\Delta W)x,\qquad \Delta W=\frac{\alpha}{r}BA,\qquad r\ll\min(d_{in},d_{o
 
 ### 2.4 GRPO：从组采样到优化目标
 
-【官方/论文事实】对问题 q，旧策略 \(\pi_{\theta_{old}}\) 采样 G 个输出 \(o_1,\ldots,o_G\)，得到奖励 \(r_1,\ldots,r_G\)。DeepSeekMath 的 outcome supervision 形式使用组内均值和标准差归一化：
+【官方/论文事实】对问题 q，旧策略 π_θ_old 采样 G 个输出 o_1,…,o_G，得到奖励 r_1,…,r_G。DeepSeekMath 的 outcome supervision 形式使用组内均值和标准差归一化：
 
-\[
-A_i=\frac{r_i-\operatorname{mean}(r_1,\ldots,r_G)}
-{\operatorname{std}(r_1,\ldots,r_G)}.
-\]
+```text
+A_i = (r_i - mean(r_1,…,r_G)) / std(r_1,…,r_G)
+```
 
 实现需处理零方差组和数值稳定；某些配置会关闭标准差缩放，不能把变体写成唯一算法定义。对输出 token 定义概率比：
 
-\[
-\rho_{i,t}(\theta)=\frac{\pi_\theta(o_{i,t}\mid q,o_{i,<t})}
-{\pi_{\theta_{old}}(o_{i,t}\mid q,o_{i,<t})}.
-\]
+```text
+ρ_i,t(θ) = π_θ(o_i,t | q, o_i,<t) / π_θ_old(o_i,t | q, o_i,<t)
+```
 
 PPO 式裁剪项为：
 
-\[
-\ell_{i,t}=\min\left(\rho_{i,t}A_i,
-\operatorname{clip}(\rho_{i,t},1-\epsilon_-,1+\epsilon_+)A_i\right).
-\]
+```text
+ℓ_i,t = min( ρ_i,t·A_i, clip(ρ_i,t, 1-ε_-, 1+ε_+)·A_i )
+```
 
-GRPO 不训练 learned critic/value model，KL 直接进入目标。用 \(u_{i,t}=\pi_{ref}/\pi_\theta\) 时，可采用非负 k3 估计 \(d_{i,t}=u_{i,t}-\log u_{i,t}-1\)。一种可读的目标写法是：
+GRPO 不训练 learned critic/value model，KL 直接进入目标。用 u_i,t = π_ref / π_θ 时，可采用非负 k3 估计 d_i,t = u_i,t - log u_i,t - 1。一种可读的目标写法是：
 
-\[
-\max_\theta\;\frac1G\sum_{i=1}^{G}\frac1{|o_i|}
-\sum_t\left(\ell_{i,t}-\beta d_{i,t}\right).
-\]
+```text
+max_θ (1/G)·Σ_{i=1..G} (1/|o_i|)·Σ_t (ℓ_i,t - β·d_i,t)
+```
 
 具体实现还要核验 token/序列聚合、优势是否归一化、上下裁剪阈值、参考策略取得方式和 off-policy 更新。组内全部同奖励时优势信号可能消失；增加 G 会增加 rollout 成本，而不是免费提高信号。
 
@@ -234,9 +232,9 @@ GRPO 不训练 learned critic/value model，KL 直接进入目标。用 \(u_{i,t
 
 每 token KV 理论量为：
 
-\[
-M_{kv/token}=2\times L\times H_{kv}\times D_{head}\times bytes_{dtype}.
-\]
+```text
+M_kv/token = 2 × L × H_kv × D_head × bytes_dtype
+```
 
 【官方/论文事实】按 Qwen3-8B 固定 config 的 36 层、8 KV 头、head_dim 128、BF16 两字节做纯张量算术，结果为 144 KiB/token；4096 token 对应 576 MiB。此值不含缓存对齐、元数据、激活和其他显存，不能据此推出并发。
 
@@ -665,7 +663,7 @@ cited_ids = 从 assistant 实际解析的引用 ID 集合
 
 字段级指标按明确规则计算 P/R/F1：运单号、电话等 exact match，日期先统一格式，地址按冻结的归一化规则。另报 JSON/Schema 合法率、字段完整率、困难子集指标和**整单全对率**。整单率直接统计一张票所有关键字段是否全对，不能由字段 F1 推算。
 
-【教学模拟】只有在“8 个字段、每个字段正确率都为 0.95、各字段正确事件相互独立”这三个假设同时成立时，才有 \(0.95^8\approx0.663\) 的条件计算。它不是真实整单率，不是上界；字段 F1 也不等于字段正确率，实际字段错误往往相关。
+【教学模拟】只有在“8 个字段、每个字段正确率都为 0.95、各字段正确事件相互独立”这三个假设同时成立时，才有 0.95^8 ≈ 0.663 的条件计算。它不是真实整单率，不是上界；字段 F1 也不等于字段正确率，实际字段错误往往相关。
 
 ### 12.5 工程边界与常见误判
 

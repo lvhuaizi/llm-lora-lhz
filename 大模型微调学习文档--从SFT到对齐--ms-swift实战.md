@@ -24,9 +24,9 @@
 | --- | --- | --- |
 | 预训练 / 基座模型 | 用海量文本学「续写」，只会接话、不会听指令 | `base` 权重 |
 | 微调 Fine-tuning | 在基座模型上继续训练，让它学会特定格式、任务或偏好 | 训练产出的增量权重 |
-| SFT / IFT | 用「指令—回答」对教会对话格式与任务边界 | `sft` 权重，对齐时冻结为参考策略 $\pi_{\text{ref}}$ |
+| SFT / IFT | 用「指令—回答」对教会对话格式与任务边界 | `sft` 权重，对齐时冻结为参考策略 π_ref |
 | 参数高效微调 PEFT | 只训练少量新增参数，冻结绝大多数基座权重 | LoRA/QLoRA/DoRA 等 tuner |
-| LoRA | 在冻结的权重旁挂一个低秩增量 $\Delta W = BA$ | `--tuner_type lora`，增量适配器 |
+| LoRA | 在冻结的权重旁挂一个低秩增量 ΔW = BA | `--tuner_type lora`，增量适配器 |
 | QLoRA | 把基座权重量化到 4-bit（NF4 + 双量化），在其上训 LoRA | `--quant_bits 4 --quant_method bnb` |
 | DoRA | 把权重分解成「方向 + 幅度」，只对方向做 LoRA | `--use_dora true` |
 | 对齐 Alignment | 让模型输出符合人类偏好或可验证目标的训练阶段 | DPO/ORPO/SimPO/CPO/GRPO/PPO |
@@ -35,10 +35,10 @@
 | ORPO | 把 SFT 与偏好惩罚合并在同一个损失里，省掉参考模型 | `--rlhf_type orpo` |
 | GRPO | 组内基线 + 可验证奖励，省掉 value model | `--rlhf_type grpo --reward_funcs ...` |
 | 可验证奖励 RLVR | 奖励来自程序判定（答案对错、格式、单测通过） | rule/score 型 reward function |
-| 奖励模型 RM | 把人类偏好学成可批量调用的标量函数 $r_\varphi(x,y)$ | `--rlhf_type rm`，训练后冻结 |
+| 奖励模型 RM | 把人类偏好学成可批量调用的标量函数 r_φ(x,y) | `--rlhf_type rm`，训练后冻结 |
 | PPO | 用 RM 分数做在线强化学习，KL 约束防跑偏 | `--rlhf_type ppo`，policy/reference/reward/value 四模型常驻 |
 | 价值模型 V | 估计当前状态的期望回报，PPO 专用 | `value` 头，与 RM 是两个模型 |
-| KL 散度 | 度量两个分布差异，对齐里作「刹车」防止策略跑太远 | $\beta$ 系数 + k3 估计器 |
+| KL 散度 | 度量两个分布差异，对齐里作「刹车」防止策略跑太远 | β 系数 + k3 估计器 |
 | 拒绝采样 / BoN | 采样 N 条候选，用 RM 或判题器挑最好的一条回流做 SFT | 数据合成与能力放大 |
 | SFT 回放 | 对齐训练时混入 SFT 损失，防止通用能力遗忘 | 损失正则项 |
 | chat template | 把消息渲染成模型可接受的 token 序列的模板 | `--template`（系统提示词用 `--system`） |
@@ -88,16 +88,19 @@ flowchart LR
 
 ### 4.1 LoRA：冻结大模型，只训一个「修正小本」
 
-**直觉**：大模型一层权重矩阵可能大到 $4096 \times 4096$（约 1600 万个数）。但针对某个具体任务要做的"调整"，其实落在很低维的子空间里——不需要动全部 1600 万个数，加一个低秩"修正项"就能表达绝大多数改变。类比：一本大字典只改几个词条，不必重印整本，夹一张"勘误表"即可。
+**直觉**：大模型一层权重矩阵可能大到 4096×4096（约 1600 万个数）。但针对某个具体任务要做的"调整"，其实落在很低维的子空间里——不需要动全部 1600 万个数，加一个低秩"修正项"就能表达绝大多数改变。类比：一本大字典只改几个词条，不必重印整本，夹一张"勘误表"即可。
 
-**数学**：冻结基座权重 $W_0 \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$，只训练一个低秩增量（秩 $r \ll \min(d_{\text{in}}, d_{\text{out}})$）：
+**数学**：冻结基座权重 W_0 ∈ ℝ^(d_out × d_in)，只训练一个低秩增量（秩 r ≪ min(d_in, d_out)）：
 
-$$h = W_0 x + \frac{\alpha}{r} \underbrace{B A}_{r\text{ 秩增量}} x, \qquad B \in \mathbb{R}^{d_{\text{out}} \times r},\ A \in \mathbb{R}^{r \times d_{\text{in}}}$$
+```text
+h = W_0·x + (α/r)·(B·A)·x    其中 B·A 为秩 r 的增量
+B ∈ ℝ^(d_out × r)，A ∈ ℝ^(r × d_in)
+```
 
-- 训练时只有 $A, B$ 有梯度，基座冻结；可训练参数从 $\mathcal{O}(d_{\text{in}} d_{\text{out}})$ 降到 $\mathcal{O}(r(d_{\text{in}} + d_{\text{out}}))$。$r=8$ 时，一个 4096×4096 的矩阵只需训约 $8\times(4096+4096)=6.5$ 万个参数，不到原来的 0.4%。
-- **$B$ 用零初始化**：训练刚开始 $\Delta W = 0$，模型行为完全等于基座，从稳定起点出发，不会一开始就跑偏。
-- **$\alpha/r$ 是缩放**：把增量统一放大 $\alpha/r$ 倍，让学习率与 rank 解耦（rank 变大时不至于把更新幅度也放大）。
-- 推理时可直接合并 $W = W_0 + \frac{\alpha}{r} BA$，与全参模型等价、零额外延迟；也可以一个基座挂多个不同任务的 adapter 随时切换。
+- 训练时只有 A、B 有梯度，基座冻结；可训练参数从 O(d_in·d_out) 降到 O(r·(d_in + d_out))。r=8 时，一个 4096×4096 的矩阵只需训约 8×(4096+4096)=6.5 万个参数，不到原来的 0.4%。
+- **B 用零初始化**：训练刚开始 ΔW = 0，模型行为完全等于基座，从稳定起点出发，不会一开始就跑偏。
+- **α/r 是缩放**：把增量统一放大 α/r 倍，让学习率与 rank 解耦（rank 变大时不至于把更新幅度也放大）。
+- 推理时可直接合并 W = W_0 + (α/r)·B·A，与全参模型等价、零额外延迟；也可以一个基座挂多个不同任务的 adapter 随时切换。
 
 一个极简的 LoRA 前向示意（非生产代码，仅说明机制）：
 
@@ -141,9 +144,11 @@ class LoRALinear(nn.Module):
 
 - **训练目标**是交叉熵：每个位置都希望"正确答案那个 token 的概率尽量大"。
 
-$$\mathcal{L}_{\text{SFT}} = -\frac{1}{\sum_t m_t}\sum_t m_t \log P_\theta(y_t \mid x, y_{<t})$$
+```text
+L_SFT = -(1/Σ_t m_t) · Σ_t m_t·log P_θ(y_t | x, y_<t)
+```
 
-其中 $m_t$ 是掩码（回答 token 为 1、prompt token 为 0）。**为什么 mask 掉 prompt**：我们只希望模型学"怎么回答"，不希望它学"怎么提问"，否则它会复述问题、浪费能力。多轮对话时，历史轮次拼进 prompt，只对最后一轮回答算 loss。
+其中 m_t 是掩码（回答 token 为 1、prompt token 为 0）。**为什么 mask 掉 prompt**：我们只希望模型学"怎么回答"，不希望它学"怎么提问"，否则它会复述问题、浪费能力。多轮对话时，历史轮次拼进 prompt，只对最后一轮回答算 loss。
 
 **数据格式**（ms-swift 标准 messages 格式，`system` 可选）：
 
@@ -172,13 +177,15 @@ def sft_step(model, batch):
 
 **直觉**：经典 RLHF 是两步——先训一个奖励模型 RM，再用 RL（PPO）去优化策略。DPO 的洞见是：**策略模型自己就能当奖励模型**。可以证明，在 KL 约束的最优解下，奖励可以反解成策略与参考策略的 log-prob 之比。于是干脆跳过 RM，直接用偏好对一步优化。
 
-给定偏好三元组 $(x, y_w, y_l)$（$y_w$ 被选、$y_l$ 被拒）：
+给定偏好三元组 (x, y_w, y_l)（y_w 被选、y_l 被拒）：
 
-$$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x,y_w,y_l)\sim\mathcal{D}}\left[\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)} - \beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)\right]$$
+```text
+L_DPO = -E[(x,y_w,y_l)~D] [ log σ( β·log(π_θ(y_w|x)/π_ref(y_w|x)) - β·log(π_θ(y_l|x)/π_ref(y_l|x)) ) ]
+```
 
-**逐项读**：让「chosen 相对 rejected 的概率优势」尽量大（括号里那两项之差越大越好）；$\pi_{\text{ref}}$ 是冻结的 SFT 参考，作为锚点；$\beta$ 控制允许偏离参考模型多远。
+**逐项读**：让「chosen 相对 rejected 的概率优势」尽量大（括号里那两项之差越大越好）；π_ref 是冻结的 SFT 参考，作为锚点；β 控制允许偏离参考模型多远。
 
-- **$\beta$ 是 KL 惩罚系数本身，越大越保守**（越贴近 $\pi_{\text{ref}}$）。DPO 与 PPO/GRPO 的 $\beta$ 同为 KL 系数，但典型取值区间不同（DPO 常取 0.05~0.3，PPO/GRPO 常取 0.01~0.05），调参时不要把某个算法的值套到另一个上。
+- **β 是 KL 惩罚系数本身，越大越保守**（越贴近 π_ref）。DPO 与 PPO/GRPO 的 β 同为 KL 系数，但典型取值区间不同（DPO 常取 0.05~0.3，PPO/GRPO 常取 0.01~0.05），调参时不要把某个算法的值套到另一个上。
 - 优点：不用训 RM、不用在线采样，训练简单稳定；缺点：对偏好数据质量高度敏感（chosen/rejected 必须真的有区分度）。
 - ms-swift 的 DPO 示例还带 `--rpo_alpha 0.1`，即在 DPO 损失上叠加 0.1 权重的 SFT 辅助项（RPO 变体），抑制对齐带来的遗忘。
 
@@ -200,13 +207,15 @@ $$\mathcal{L}_{\text{DPO}} = -\mathbb{E}_{(x,y_w,y_l)\sim\mathcal{D}}\left[\log\
 
 **直觉**：PPO 为了估算"当前这一步有多好"，要额外训练一个 value model（四模型常驻、显存翻倍）。GRPO 的替代思路很朴素——**对一个 prompt 采样 K 条回答，用这 K 条的分数互相比较**：高于组平均的是好回答（正优势），低于组平均的是差回答（负优势）。有了组内基线，就不需要 value model 了。
 
-$$A_i = \frac{r_i - \text{mean}(\{r_1,\dots,r_K\})}{\text{std}(\{r_1,\dots,r_K\})}$$
+```text
+A_i = (r_i - mean({r_1,…,r_K})) / std({r_1,…,r_K})
+```
 
-去 std 的变体（Dr.GRPO）直接取 $A_i = r_i - \text{mean}(\{r_1,\dots,r_K\})$，避免 std 归一化引入的难度偏置。
+去 std 的变体（Dr.GRPO）直接取 A_i = r_i - mean({r_1,…,r_K})，避免 std 归一化引入的难度偏置。
 
-- 奖励 $r_i$ 来自可验证判题器（`--reward_funcs accuracy` 等）或外部 RM。**可验证奖励（RLVR）**是 GRPO 的最佳拍档：数学答案对不对、代码过不过单测、格式符不符合 schema，程序就能判定，奖励无噪声。
+- 奖励 r_i 来自可验证判题器（`--reward_funcs accuracy` 等）或外部 RM。**可验证奖励（RLVR）**是 GRPO 的最佳拍档：数学答案对不对、代码过不过单测、格式符不符合 schema，程序就能判定，奖励无噪声。
 - 训练侧用 clip 后的概率比做策略梯度更新，并逐 token 加 KL 惩罚（`--beta`）。
-- 工程上要接 vLLM 做 rollout（`--use_vllm true`）；`--num_generations` 即 $K$，越大信号越稳但显存/耗时越高。
+- 工程上要接 vLLM 做 rollout（`--use_vllm true`）；`--num_generations` 即 K，越大信号越稳但显存/耗时越高。
 
 > 两个需要警惕的偏差：除以 std 并不「天然去难度偏置」，反而可能引入难度偏置（Dr.GRPO 的论点）；DAPO 进一步做了 clip-higher、动态采样、去长度归一化的修正。这些机理的完整推导见 RLHF 课程 06 篇与 09 篇，本篇只给落地口径。
 
@@ -448,11 +457,11 @@ swift eval \
 | 超参 | 作用 | 调参直觉 |
 | --- | --- | --- |
 | `--lora_rank`（r） | 低秩增量的秩，决定增量"表达容量" | 太小欠拟合（学不动），太大过拟合+显存涨。指令/格式任务 16~32 起步，领域知识/难任务上 64 |
-| `--lora_alpha` | 缩放系数 $\alpha$ | 常用 $\alpha = 2r$；增大 $\alpha$ 让 LoRA 更新"更敢动"，等价于变相提学习率，一般不动 |
+| `--lora_alpha` | 缩放系数 α | 常用 α = 2r；增大 α 让 LoRA 更新"更敢动"，等价于变相提学习率，一般不动 |
 | `--target_modules` | 挂到哪些线性层 | 覆盖越多越接近全参。用 `all-linear`（q,k,v,o,gate,up,down 全挂），别只挂 q/v 少数层 |
 | `--lora_dropout` | LoRA 层的 dropout | 数据少时给 0.05 防过拟合；数据充足时 0 |
 
-判断口诀：**先固定 $\alpha=2r$，只扫 r**（16/32/64 各跑一版），看验证集 loss 和业务指标；不够再动 target_modules，最后才动 dropout。
+判断口诀：**先固定 α=2r，只扫 r**（16/32/64 各跑一版），看验证集 loss 和业务指标；不够再动 target_modules，最后才动 dropout。
 
 ### 7.2 训练曲线怎么看
 
@@ -471,7 +480,7 @@ swift eval \
 | 1 | SFT 后模型仍爱续写、不回答问题 | chat template 与推理时不一致；loss 把 prompt 也算进去了 | 统一模板，labels 对 prompt 位置填 -100 |
 | 2 | LoRA 效果远低于全参 | rank 太小、target 只挂了 q/v 少数层 | r 提到 16~64，`--target_modules all-linear` |
 | 3 | QLoRA 掉点明显 | 量化方法选错或未做去量化的适配器回放 | 换 `--quant_method`，对齐官方 QLoRA 示例 |
-| 4 | DPO 后模型变「跪舔」、又长又空 | $\beta$ 太小、偏好数据长度偏置 | 增大 $\beta$，标注里显式加「简洁度」维度 |
+| 4 | DPO 后模型变「跪舔」、又长又空 | β 太小、偏好数据长度偏置 | 增大 β，标注里显式加「简洁度」维度 |
 | 5 | ORPO 训练 loss 降但行为没变 | SFT 与偏好项权重失衡 | 调 ORPO 的偏好惩罚系数，先 SFT 再开偏好项 |
 | 6 | GRPO 分数涨但真实质量不涨 | 判题器可被黑客、std 归一化引入难度偏置 | 收紧判题器、试 Dr.GRPO 去 std、DAPO clip-higher |
 | 7 | `swift export` 报缺 `args.json` | 直接指向了别人的 checkpoint | 用 swift 训练产物路径（自带 `args.json`） |
@@ -507,9 +516,9 @@ swift eval \
 | G7 | 通用能力护栏 | 下降 ≤1pp（附 CI） | 护栏集与训练集哈希隔离（sha256） |
 | G8 | 业务与回滚 | 业务指标不劣化；一键回滚就绪 | 权重/配置/数据快照/评测报告四元组版本化 |
 
-**门禁表里的符号**（对齐 RLHF 课程 19 篇术语表）：κ 是标注一致性（Cohen's kappa）；ρ 是长度与分数之间的相关系数；P95 是长度的第 95 百分位；distinct-n 是 n-gram 去重后的多样性指标；pairwise acc 是 RM 成对比较的准确率；KL(πθ‖πref) 是策略相对参考策略的 KL 散度；k3 $= \exp(\log\pi_{\text{ref}}-\log\pi_\theta) - 1 - (\log\pi_{\text{ref}}-\log\pi_\theta)$，是恒非负的 KL 估计器，用于监控。
+**门禁表里的符号**（对齐 RLHF 课程 19 篇术语表）：κ 是标注一致性（Cohen's kappa）；ρ 是长度与分数之间的相关系数；P95 是长度的第 95 百分位；distinct-n 是 n-gram 去重后的多样性指标；pairwise acc 是 RM 成对比较的准确率；KL(πθ‖πref) 是策略相对参考策略的 KL 散度；k3 = exp(log π_ref - log π_θ) - 1 - (log π_ref - log π_θ)，是恒非负的 KL 估计器，用于监控。
 
-G6 的胜率用 Wilson 区间（不是 Wald），$n=500$、$\hat p=0.55$ 时 95% CI 下界约 0.506，刚过线；$n=200$、$\hat p=0.55$ 时下界约 0.481，**不足以证明提升**。
+G6 的胜率用 Wilson 区间（不是 Wald），n=500、p̂=0.55 时 95% CI 下界约 0.506，刚过线；n=200、p̂=0.55 时下界约 0.481，**不足以证明提升**。
 
 ---
 
@@ -557,9 +566,9 @@ G6 的胜率用 Wilson 区间（不是 Wald），$n=500$、$\hat p=0.55$ 时 95%
 1. LoRA 的 rank 越大越好吗？为什么？
    > 要点：不是。rank 越大可训练参数越多、越接近全参，但过拟合与显存都上升；通常 r 16~64 起步，按任务复杂度与数据量调。
 2. 为什么 LoRA 的 B 矩阵要零初始化？
-   > 要点：让训练一开始 $\Delta W = BA = 0$，模型行为完全等于基座，从稳定起点出发，避免一开始就跑偏。
-3. DPO 的 $\beta$ 设得很大（比如 10）会怎样？
-   > 要点：$\beta$ 越大越保守，模型被强行拉向 $\pi_{\text{ref}}$，学到的新偏好信号被压掉，接近「没对齐」。
+   > 要点：让训练一开始 ΔW = BA = 0，模型行为完全等于基座，从稳定起点出发，避免一开始就跑偏。
+3. DPO 的 β 设得很大（比如 10）会怎样？
+   > 要点：β 越大越保守，模型被强行拉向 π_ref，学到的新偏好信号被压掉，接近「没对齐」。
 4. 一个「答案可程序判定对错」的数学任务，用 DPO 还是 GRPO？理由？
    > 要点：GRPO。因为奖励可由判题器无噪声地给出，且组内基线省掉 value model；DPO 需要人工偏好对，且离线信号不如在线可验证奖励强。
 5. SFT 后 `swift infer` 输出角色标签（如 `<|assistant|>`）怎么办？
